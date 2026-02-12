@@ -26,10 +26,11 @@ struct redigerPr_ve: View {
                 Toggle("Vis karakter til elever", isOn: $visEleverKarakter)
             }
             .onChange(of: prøvenavn) {
+                let midlertidigProve = Prover(id: prøve?.id ?? "", navn: prøve?.navn ?? "", visEleverKarakter: prøve?.visEleverKarakter ?? false, klasseId: prøve?.klasseId ?? "")
                 Task {
                     await withErrorReporting {
                         try await database.write { db in
-                            let midlertidigProve = Prover(id: prøve?.id ?? "", navn: prøve?.navn ?? "", visEleverKarakter: prøve?.visEleverKarakter ?? false, klasseId: prøve?.klasseId ?? "")
+
                             try  Prover.update(midlertidigProve)
                                 .execute(db)
                         }
@@ -43,15 +44,17 @@ struct redigerPr_ve: View {
                     }
                     .onDelete(perform: slettOppgaveFraListe)
                     Button {
+                        let midlertidigOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: prøveId, maksPoeng: 1)
                         Task {
                             await withErrorReporting {
                                 try await database.write { db in
-                                    let midlertidigOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: prøveId, maksPoeng: 1)
+                                    
                                     try  Oppgaver.insert{midlertidigOppgave}.execute(db)
-                                    oppgaver.append(midlertidigOppgave)
+                                    
                                 }
                             }
                         }
+                        oppgaver.append(midlertidigOppgave)
                     } label: {
                         Image(systemName: "plus.circle").foregroundColor(.green)
                     }
@@ -70,7 +73,6 @@ struct redigerPr_ve: View {
             }
         }
     }
-    
     
     func hentOppgaver() async {
         await withErrorReporting {

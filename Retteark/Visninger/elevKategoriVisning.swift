@@ -120,7 +120,9 @@ struct hovedinnhold: View {
                 }
             }
                 
-            Text(.init(lagElevtilbakemelding())).frame(alignment: .leading)
+            Text(.init(lagElevtilbakemelding()))
+                .frame(alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
                 
             if(lagerPDF) {
                 Text(deltaker.framovermelding)
@@ -153,7 +155,7 @@ struct hovedinnhold: View {
                 
         }
         .padding(20)
-        .frame(maxWidth: 500, maxHeight: .infinity)
+        .frame(maxWidth:500, maxHeight: .infinity)
 
     }
     
