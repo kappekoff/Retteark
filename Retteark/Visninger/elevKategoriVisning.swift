@@ -155,8 +155,8 @@ struct hovedinnhold: View {
                 
         }
         .padding(20)
-        .frame(maxWidth:500, maxHeight: .infinity)
-
+        .fixedSize(horizontal: false, vertical: lagerPDF)
+        .frame(maxWidth:500)
     }
     
     
