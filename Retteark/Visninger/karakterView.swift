@@ -103,7 +103,6 @@ struct karakterView: View {
     }
     
     func finnKarakter() -> String {
-        let karaktergrenser = Testdata().karaktergrenser_test
         let maxPoeng = oppgaver.map({$0.maksPoeng ?? 0}).reduce(0, +)
         let sumPoeng = sumAvPoeng()
         let fått_til = sumPoeng/maxPoeng
@@ -111,16 +110,8 @@ struct karakterView: View {
         if (fått_til > 1 || fått_til < 0) {
             return "?"
         }
-        for karaktergrense in karaktergrenser {
-            guard(karaktergrense.grense != nil) else {
-                continue
-            }
-            if(fått_til >= karaktergrense.grense!/100) {
-                return karaktergrense.karakter
-            }
-        }
-        
-        return "??"
+        let karakter = -153.1769717724*pow(fått_til, 6) + 501.1992257331*pow(fått_til,5) - 611.1185796626*pow(fått_til,4) + 338.014298882*pow(fått_til,3) - 78.7918096649*pow(fått_til,2) + 8.8738364848*fått_til + 1
+        return String((karakter*10).rounded()/10)
     }
     
     func eksporterKarakter() -> String {

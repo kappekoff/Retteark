@@ -139,7 +139,7 @@ struct ContentView: View {
         await withErrorReporting {
             try await database.read { db in
                 prøve = try Prover
-                    .where { $0.id == self.valgtPrøveID}
+                    .where { $0.id.eq(self.valgtPrøveID ?? "")}
                     .fetchOne(db)
             }
         }
@@ -149,7 +149,7 @@ struct ContentView: View {
         await withErrorReporting {
             try await database.read { db in
                 oppgaver = try Oppgaver
-                    .where { $0.proveId == self.valgtPrøveID}
+                    .where { $0.proveId.eq(self.valgtPrøveID ?? "")}
                     .fetchAll(db)
             }
         }
@@ -159,7 +159,7 @@ struct ContentView: View {
         await withErrorReporting {
             try await database.read { db in
                 deltakere = try Deltakere
-                    .where { $0.proveId == self.valgtPrøveID}
+                    .where { $0.proveId.eq(self.valgtPrøveID ?? "")}
                     .order(by: {$0.navn.lower()})
                     .fetchAll(db)
             }
@@ -169,8 +169,8 @@ struct ContentView: View {
     func hentPoenger() async {
         await withErrorReporting {
             try await database.read { db in
-                poenger = try Poenger.join(Oppgaver.all) {$0.oppgaveId == $1.id}
-                    .where{$1.proveId.eq(valgtPrøveID ?? "ingenvalgtPRøveID")}
+                poenger = try Poenger.join(Oppgaver.all) {$0.oppgaveId.eq($1.id)}
+                    .where{$1.proveId.eq(valgtPrøveID ?? "")}
                     .select {($0, $1.proveId)}
                     .fetchAll(db)
             }
@@ -180,8 +180,8 @@ struct ContentView: View {
     func hentOppgaverKategorierForProve() async {
         await withErrorReporting {
             try await database.read { db in
-                oppgaverKategorier = try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId == $1.id }
-                    .where{ $1.proveId.eq(valgtPrøveID ?? "ingenvalgtPRøveID") }
+                oppgaverKategorier = try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId.eq($1.id) }
+                    .where{ $1.proveId.eq(valgtPrøveID ?? "")}
                     .select{($0, $1)}
                     .fetchAll(db)
             }
@@ -193,7 +193,7 @@ struct ContentView: View {
        await withErrorReporting {
            try await database.read { db in
                kategorier = try Kategorier
-                   .where{$0.proveId == valgtPrøveID ?? "ingenvalgtPRøveID"}
+                   .where{$0.proveId .eq(valgtPrøveID ?? "ingenvalgtPRøveID")}
                    .fetchAll(db)
            }
        }

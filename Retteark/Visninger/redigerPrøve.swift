@@ -78,7 +78,7 @@ struct redigerPr_ve: View {
         await withErrorReporting {
             try await database.read { db in
                 oppgaver = try Oppgaver
-                    .where { $0.id == self.prøveId}
+                    .where { $0.id.eq(self.prøveId)}
                     .fetchAll(db)
             }
         }
@@ -88,7 +88,7 @@ struct redigerPr_ve: View {
         await withErrorReporting {
             try await database.read { db in
                 prøve = try Prover
-                    .where { $0.id == self.prøveId }
+                    .where { $0.id.eq(self.prøveId) }
                     .fetchOne(db)
             }
         }

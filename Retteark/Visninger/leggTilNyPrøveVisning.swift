@@ -118,7 +118,7 @@ struct leggTilNyPr_veVisning: View {
         await withErrorReporting {
             try await database.read { db in
                 elever = try Elever
-                    .where{$0.klasseId == self.klasseID}
+                    .where{$0.klasseId.eq(self.klasseID)}
                     .fetchAll(db)
             }
         }

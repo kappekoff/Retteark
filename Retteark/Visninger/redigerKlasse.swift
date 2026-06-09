@@ -89,7 +89,7 @@ struct redigerKlasse: View {
         await withErrorReporting {
             try await database.read { db in
                 klasser = try Klasser
-                    .where{ $0.id == self.valgtKlasseID }
+                    .where{ $0.id.eq(self.valgtKlasseID) }
                     .fetchAll(db)
             }
         }
@@ -99,7 +99,7 @@ struct redigerKlasse: View {
         await withErrorReporting {
             try await database.read { db in
                 elever = try Elever
-                    .where { $0.klasseId == self.valgtKlasseID }
+                    .where { $0.klasseId.eq(self.valgtKlasseID)}
                     .fetchAll(db)
             }
         }

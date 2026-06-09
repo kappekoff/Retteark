@@ -184,7 +184,7 @@ struct klasseVisning: View {
         await withErrorReporting {
             try await database.read { db in
                 prøver = try Prover
-                    .where{ $0.klasseId == self.valgtKlasseID }
+                    .where{ $0.klasseId.eq(self.valgtKlasseID ?? "")}
                     .fetchAll(db)
             }
         }
