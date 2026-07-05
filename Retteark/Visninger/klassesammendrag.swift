@@ -11,15 +11,10 @@ import SQLiteData
 
 struct Klassesammendrag: View {
     @Dependency(\.defaultDatabase) var database
-    @Binding var visElevTilbakemleding: VisElevTilbakemleding?
+    @Binding var viserSheet: VisElevTilbakemleding?
     @State var visFilvelger: Bool = false
     
-    @Binding var prøve: Prover?
-    @Binding var deltakere: [Deltakere]
-    @Binding var oppgaver : [Oppgaver]
-    @Binding var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
+    @Binding var pvm: PrøveViewModel
     
     var body: some View {
         VStack {
@@ -31,15 +26,15 @@ struct Klassesammendrag: View {
                  label: {
                     Image(systemName: "square.and.arrow.up.fill")
                 }
-                 .fileExporter(isPresented: $visFilvelger, document: PDFDocument(pdfData: Data()), contentType: .pdf, defaultFilename: "\(prøve?.navn ?? "Fant ikke prøve") klassesammendrag.pdf") { result in
+                 .fileExporter(isPresented: $visFilvelger, document: PDFDocument(pdfData: Data()), contentType: .pdf, defaultFilename: "\(pvm.prøve?.navn ?? "Fant ikke prøve") klassesammendrag.pdf") { result in
                    switch result {
                     case .success(let file):
                      lagPDF(innhold: VStack {
-                         Text(prøve?.navn ?? "Fant ikke prøve").font(.largeTitle)
+                         Text(pvm.prøve?.navn ?? "Fant ikke prøve").font(.largeTitle)
                          Text("Kategorier").font(.title)
-                         kategoriSammendrag(prøve: $prøve, deltakere: $deltakere, oppgaver: $oppgaver, kategorier: $kategorier, poenger: $poenger, oppgaverKategorier: $oppgaverKategorier)
+                         kategoriSammendrag(pvm: $pvm)
                          Text("Karakterer").font(.title)
-                         Stolpediagram(prøve: $prøve, deltakere: $deltakere, oppgaver: $oppgaver, kategorier: $kategorier, poenger: $poenger, oppgaverKategorier: $oppgaverKategorier).frame(height: 500)
+                         Stolpediagram(pvm: $pvm).frame(height: 500)
                      }, filplassering: file)
                     case .failure(let error):
                      print(error)
@@ -48,13 +43,13 @@ struct Klassesammendrag: View {
             }
             ScrollView {
                 Text("Kategorier").font(.title)
-                kategoriSammendrag(prøve: $prøve, deltakere: $deltakere, oppgaver: $oppgaver, kategorier: $kategorier, poenger: $poenger, oppgaverKategorier: $oppgaverKategorier)
+                kategoriSammendrag(pvm: $pvm)
                 Text("Karakterer").font(.title)
-                Stolpediagram(prøve: $prøve, deltakere: $deltakere, oppgaver: $oppgaver, kategorier: $kategorier, poenger: $poenger, oppgaverKategorier: $oppgaverKategorier).frame(height: 500)
+                Stolpediagram(pvm: $pvm).frame(height: 500)
             }
             
             Button {
-                visElevTilbakemleding = nil
+                viserSheet = nil
             } label: {
                 Text("Lukk")
             }
@@ -64,12 +59,7 @@ struct Klassesammendrag: View {
 
 struct Stolpediagram: View {
     
-    @Binding var prøve: Prover?
-    @Binding var deltakere: [Deltakere]
-    @Binding var oppgaver : [Oppgaver]
-    @Binding var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
+    @Binding var pvm: PrøveViewModel
     @State var karakterer: [Karakter] = []
     
     var yAkse: [Int] {
@@ -125,9 +115,9 @@ struct Stolpediagram: View {
             }
         }
         
-        for deltaker in deltakere {
+        for deltaker in pvm.deltakere {
             for j in 0..<karakterer.count {
-                let karakter =  karakterView(deltaker: deltaker, oppgaver: oppgaver, poenger: $poenger, indeks: 0, låstKarakter: Binding.constant(deltaker.låstKarakter)).eksporterKarakter()
+                let karakter =  karakterView(deltaker: deltaker, pvm: pvm, indeks: 0, låstKarakter: Binding.constant(deltaker.låstKarakter)).eksporterKarakter()
                 if(karakter.first.map(String.init) ?? "" == karakterer[j].type){
                     karakterer[j].count += 1
                 }
@@ -147,12 +137,7 @@ struct Karakter: Identifiable, Equatable  {
 
 struct kategoriSammendrag: View {
     
-    @Binding var prøve: Prover?
-    @Binding var deltakere: [Deltakere]
-    @Binding var oppgaver : [Oppgaver]
-    @Binding var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
+    @Binding var pvm: PrøveViewModel
     
     let kategoriKolonner = [
         GridItem(.fixed(150)), GridItem(.fixed(150)), GridItem(.fixed(150))]
@@ -161,7 +146,7 @@ struct kategoriSammendrag: View {
     
     var body: some View {
         LazyVGrid(columns: kategoriKolonner, spacing: 30) {
-            ForEach(kategorier) { kategori in
+            ForEach(pvm.kategorier) { kategori in
                 if(maxPoengKategori(kategori: kategori) > 0) {
                     VStack {
                         Text(kategori.navn)
@@ -184,12 +169,12 @@ struct kategoriSammendrag: View {
         formatter.groupingSeparator = ""
         var totalSum: Double = 0
         var antallDeltakere: Double  = 0
-        for deltaker in deltakere {
+        for deltaker in pvm.deltakere {
             var deltakerSum: Double = 0
             if deltakerHarLevert(deltaker: deltaker){
-                for oppgave in oppgaver {
-                    if(oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})){
-                        let poengSomString = poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng ?? ""
+                for oppgave in pvm.oppgaver {
+                    if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})){
+                        let poengSomString = pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng ?? ""
                         if let poengSomTall = formatter.number(from: poengSomString) {
                             deltakerSum += poengSomTall.doubleValue
                         }
@@ -207,7 +192,7 @@ struct kategoriSammendrag: View {
         formatter.numberStyle = .decimal
         formatter.decimalSeparator = "."
         formatter.groupingSeparator = ""
-        for poeng in poenger {
+        for poeng in pvm.poenger {
             if(poeng.0.deltakerId == deltaker.id) {
                 if (formatter.number(from: poeng.0.poeng) != nil)  {
                     return true
@@ -219,7 +204,7 @@ struct kategoriSammendrag: View {
     
     func maxPoengKategori(kategori: Kategorier) -> Double {
         var sum: Double = 0
-        for oppgavekategori in oppgaverKategorier {
+        for oppgavekategori in pvm.oppgaverKategorier {
             if(oppgavekategori.0.KategoriId == kategori.id) {
                 sum += oppgavekategori.1.maksPoeng ?? 0
             }

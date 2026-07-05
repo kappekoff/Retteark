@@ -12,11 +12,9 @@ import SQLiteData
 struct kategoriView: View {
     
     @Binding var viserSheet: VisElevTilbakemleding?
-    var valgtPrøveID: Prover.ID
     @Dependency(\.defaultDatabase) var database
-    @Binding var oppgaver: [Oppgaver]
-    @Binding var kategorier: [Kategorier]
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
+    @Binding var pvm: PrøveViewModel
+
     
     var body: some View {
         VStack {
@@ -26,25 +24,25 @@ struct kategoriView: View {
                     Color.green.gridCellUnsizedAxes([.horizontal, .vertical])
                         .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
                         .border(.primary)
-                    ForEach($oppgaver){oppgave in
+                    ForEach($pvm.oppgaver){oppgave in
                         Text(oppgave.navn.wrappedValue)
                             .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
                             .border(.primary)
                             .background(.green)
                     }
                 }
-                ForEach($kategorier){ kategori in
+                ForEach($pvm.kategorier){ kategori in
                     GridRow() {
                         kategorierRad(kategori: kategori)
                             .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
                             .border(.primary)
                             .background(.orange)
-                        ForEach(oppgaver){oppgave in
+                        ForEach(pvm.oppgaver){oppgave in
                             kategoriOgOppgaveCelleView(kategori: kategori.wrappedValue,
                                                        oppgave: oppgave,
-                                                       oppgaverKategorier: $oppgaverKategorier,
-                                                       verdi: oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id}),
-                                                       oppgaveKategoriId: oppgaverKategorier.first(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})?.0.id
+                                                       pvm: $pvm,
+                                                       verdi: pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id}),
+                                                       oppgaveKategoriId: pvm.oppgaverKategorier.first(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})?.0.id
                             )
                         }
                     }
@@ -59,7 +57,7 @@ struct kategoriView: View {
                     }
                     .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
                     .border(.primary)
-                    ForEach(oppgaver){oppgave in
+                    ForEach(pvm.oppgaver){oppgave in
                         Color.green.gridCellUnsizedAxes([.horizontal, .vertical])
                             .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
                             .border(.primary)
@@ -74,14 +72,14 @@ struct kategoriView: View {
 
     
     func leggTilKategori() async {
-        let nyKategori = Kategorier(id: UUID().uuidString, navn: "Ny ketegori", proveId: valgtPrøveID)
+        let nyKategori = Kategorier(id: UUID().uuidString, navn: "Ny ketegori", proveId: pvm.valgtPrøveID ?? "")
         await withErrorReporting {
             try await database.write { db in
                 try Kategorier.insert{nyKategori}.execute(db)
                 
             }
         }
-        kategorier.append(nyKategori)
+        pvm.kategorier.append(nyKategori)
     }
 }
 
@@ -90,8 +88,7 @@ struct kategoriOgOppgaveCelleView : View {
    
     let kategori: Kategorier
     let oppgave: Oppgaver
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
-
+    @Binding var pvm: PrøveViewModel
 
     @State var verdi: Bool
     let oppgaveKategoriId: String?
@@ -110,7 +107,7 @@ struct kategoriOgOppgaveCelleView : View {
                                 
                             }
                         }
-                        oppgaverKategorier.append((midlertidigOppgaveKategori, oppgave))
+                        pvm.oppgaverKategorier.append((midlertidigOppgaveKategori, oppgave))
                     }
                 }
                 else {

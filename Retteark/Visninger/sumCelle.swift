@@ -11,8 +11,8 @@ import SQLiteData
 struct sumCelle: View {
     @Dependency(\.defaultDatabase) var database
 
-    var oppgaver: [Oppgaver]
-    @Binding var poenger: [(Poenger, Prover.ID)]
+    var pvm: PrøveViewModel
+
     var deltaker: Deltakere
     var indeks: Int
     
@@ -34,7 +34,7 @@ struct sumCelle: View {
     
     func sumAvPoeng() -> String  {
         var tallsum: Double = 0
-        for oppgave in oppgaver {
+        for oppgave in pvm.oppgaver {
             tallsum += hentPoengForOppgave(oppgaveId: oppgave.id) ?? 0
         }
         return String(tallsum)
@@ -45,7 +45,7 @@ struct sumCelle: View {
         formatter.numberStyle = .decimal
         formatter.decimalSeparator = "."
         formatter.groupingSeparator = ""
-        let poeng = poenger.first(where: {$0.0.oppgaveId == oppgaveId && $0.0.deltakerId == deltaker.id})?.0.poeng
+        let poeng = pvm.poenger.first(where: {$0.0.oppgaveId == oppgaveId && $0.0.deltakerId == deltaker.id})?.0.poeng
         if let poeng = poeng {
             if let poengVerdi = formatter.number(from: poeng)?.doubleValue {
                 return poengVerdi

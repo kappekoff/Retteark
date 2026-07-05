@@ -12,8 +12,8 @@ struct karakterView: View {
     @Dependency(\.defaultDatabase) var database
     
     var deltaker: Deltakere
-    var oppgaver: [Oppgaver]
-    @Binding var poenger: [(Poenger, Prover.ID)]
+    var pvm: PrøveViewModel
+
     let indeks: Int
     
     @Binding var låstKarakter: Bool
@@ -79,7 +79,7 @@ struct karakterView: View {
     
     func sumAvPoeng() -> Double  {
         var tallsum: Double = 0
-        for oppgave in oppgaver {
+        for oppgave in pvm.oppgaver {
             let poeng =  hentPoengForOppgave(oppgaveId: oppgave.id)
             if let poeng = poeng {
                 tallsum += poeng
@@ -93,7 +93,7 @@ struct karakterView: View {
         formatter.numberStyle = .decimal
         formatter.decimalSeparator = "."
         formatter.groupingSeparator = ""
-        let poeng = poenger.first(where: {$0.0.oppgaveId == oppgaveId && $0.0.deltakerId == deltaker.id})?.0.poeng
+        let poeng = pvm.poenger.first(where: {$0.0.oppgaveId == oppgaveId && $0.0.deltakerId == deltaker.id})?.0.poeng
         if let poeng = poeng {
             if let poengVerdi = formatter.number(from: poeng)?.doubleValue {
                 return poengVerdi
@@ -103,7 +103,7 @@ struct karakterView: View {
     }
     
     func finnKarakter() -> String {
-        let maxPoeng = oppgaver.map({$0.maksPoeng ?? 0}).reduce(0, +)
+        let maxPoeng = pvm.oppgaver.map({$0.maksPoeng ?? 0}).reduce(0, +)
         let sumPoeng = sumAvPoeng()
         let fått_til = sumPoeng/maxPoeng
         

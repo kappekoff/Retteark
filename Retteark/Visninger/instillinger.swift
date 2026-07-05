@@ -10,12 +10,8 @@ import SQLiteData
 
 struct instillinger: View {
     @Dependency(\.defaultDatabase) var database
-    @Binding var prøve: Prover?
-    @Binding var oppgaver: [Oppgaver]
-    @Binding var deltakere: [Deltakere]
-    @Binding var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    @Binding var visElevTilbakemleding: VisElevTilbakemleding?
+    @Binding var viserSheet: VisElevTilbakemleding?
+    @Binding var pvm: PrøveViewModel
     @State var visEleverKarakter: Bool = false
    
     
@@ -23,7 +19,7 @@ struct instillinger: View {
         Text("Instillinger").font(.largeTitle)
         List(){
             Section("Kategorier"){
-                ForEach($kategorier) { kategori in
+                ForEach($pvm.kategorier) { kategori in
                     kategorierRad(kategori: kategori)
                 }
                 Button {
@@ -53,7 +49,7 @@ struct instillinger: View {
                  }
                  }*/
             Section("Oppgaver") {
-                ForEach($oppgaver) { oppgave in
+                ForEach($pvm.oppgaver) { oppgave in
                     oppgaverRad(oppgave: oppgave)
                 }
                 .onDelete(perform: slettOppgaveFraListe)
@@ -67,7 +63,7 @@ struct instillinger: View {
                 }
             }
             Section("Deltakere") {
-                ForEach($deltakere) { deltaker in
+                ForEach($pvm.deltakere) { deltaker in
                     deltakerRad(deltaker: deltaker)
                 }
             }
@@ -77,7 +73,7 @@ struct instillinger: View {
                         Task {
                             await withErrorReporting {
                                 try await database.write { db in
-                                    if var prøve = self.prøve {
+                                    if var prøve = self.pvm.prøve {
                                         prøve.visEleverKarakter = nyVerdi
                                         try Prover.update(prøve).execute(db)
                                     }
@@ -88,46 +84,46 @@ struct instillinger: View {
             }
         }
         .task {
-            visEleverKarakter = prøve?.visEleverKarakter ?? false
+            visEleverKarakter = pvm.prøve?.visEleverKarakter ?? false
         }
         Button("Lukk") {
-            visElevTilbakemleding = nil
+            viserSheet = nil
         }
     }
     
     func leggTilKategori() async {
-        let nyKategori = Kategorier(id: UUID().uuidString, navn: "", proveId: prøve?.id ?? "")
+        let nyKategori = Kategorier(id: UUID().uuidString, navn: "", proveId: pvm.prøve?.id ?? "")
         await withErrorReporting {
             try await database.write { db in
                 try Kategorier.insert{nyKategori}.execute(db)
             }
         }
-        kategorier.append(nyKategori)
+        pvm.kategorier.append(nyKategori)
     }
     
     func leggTilOppgave() async {
-        let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: prøve?.id ?? "", maksPoeng: 2)
+        let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: pvm.prøve?.id ?? "", maksPoeng: 2)
         Task {
             await withErrorReporting {
                 try await database.write { db in
                     try Oppgaver.insert{nyOppgave}.execute(db)
                 }
             }
-            for deltaker in deltakere {
+            for deltaker in pvm.deltakere {
                 let midlertidigPoeng = Poenger(oppgaveId: nyOppgave.id, deltakerId: deltaker.id, poeng: "", id: UUID().uuidString)
                 await withErrorReporting {
                     try await database.write { db in
                         try  Poenger.insert{midlertidigPoeng}.execute(db)
                     }
                 }
-                poenger.append((midlertidigPoeng,prøve?.id ?? "" ))
+                pvm.poenger.append((midlertidigPoeng, pvm.prøve?.id ?? "" ))
             }
         }
-        oppgaver.append(nyOppgave)
+        pvm.oppgaver.append(nyOppgave)
     }
     
     func slettOppgaveFraListe(at offsets: IndexSet){
-        let oppgaverSomSkalSlettes = offsets.map { oppgaver[$0] }
+        let oppgaverSomSkalSlettes = offsets.map { pvm.oppgaver[$0] }
         oppgaverSomSkalSlettes.forEach { oppgave in
             Task {
                 await withErrorReporting {

@@ -14,18 +14,14 @@ struct elevTilbakemeldingVisning: View {
     var lagerPDF: Bool = false
     
     var deltaker: Deltakere
-    var prøve: Prover
-    @Binding var oppgaver : [Oppgaver]
-    @Binding var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
+    @Binding var pvm: PrøveViewModel
     
     var body: some View {
 
         ScrollView {
             VStack {
-                top(deltaker: deltaker, prøve: prøve, oppgaver: $oppgaver, kategorier: $kategorier,poenger: $poenger, oppgaverKategorier: $oppgaverKategorier, visElevTilbakemleding: $visElevTilbakemleding)
-                hovedinnhold(deltaker: deltaker, prøve: prøve, oppgaver: oppgaver, kategorier: kategorier, poenger: $poenger, oppgaverKategorier: oppgaverKategorier, visElevTilbakemleding: $visElevTilbakemleding,  lagerPDF: false)
+                top(deltaker: deltaker, pvm: $pvm, visElevtilbakemelding: $visElevTilbakemleding)
+                hovedinnhold(deltaker: deltaker, pvm: $pvm, visElevTilbakemleding: $visElevTilbakemleding,  lagerPDF: false)
             }
         }
         Button("Lukk") {
@@ -37,13 +33,10 @@ struct elevTilbakemeldingVisning: View {
 struct top: View {
     @Dependency(\.defaultDatabase) var database
     var deltaker: Deltakere
-    var prøve: Prover
-    @Binding var oppgaver : [Oppgaver]
-    @Binding var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    @Binding var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
-    @Binding var visElevTilbakemleding:VisElevTilbakemleding?
+    @Binding var pvm: PrøveViewModel
     @State var visFilvelger = false
+    
+    @Binding var visElevtilbakemelding: VisElevTilbakemleding?
   
     var body: some View {
         HStack {
@@ -53,12 +46,12 @@ struct top: View {
             } label: {
                 Image(systemName: "square.and.arrow.up.circle.fill")
             }
-            .fileExporter(isPresented: $visFilvelger, document: PDFDocument(pdfData: Data()), contentType: .pdf, defaultFilename: "\(prøve.navn)_\(deltaker.navn).pdf") { result in
+            .fileExporter(isPresented: $visFilvelger, document: PDFDocument(pdfData: Data()), contentType: .pdf, defaultFilename: "\(pvm.prøve?.navn ?? "Fant ikke prøvenavn")_\(deltaker.navn).pdf") { result in
                 switch result {
                 case .success(let file):
                     lagPDF(innhold: VStack {
-                        top(deltaker: deltaker, prøve: prøve, oppgaver: $oppgaver, kategorier: $kategorier,poenger: $poenger, oppgaverKategorier: $oppgaverKategorier, visElevTilbakemleding: $visElevTilbakemleding)
-                        hovedinnhold(deltaker: deltaker, prøve: prøve, oppgaver: oppgaver, kategorier: kategorier, poenger: $poenger, oppgaverKategorier: oppgaverKategorier, visElevTilbakemleding: $visElevTilbakemleding, lagerPDF: true)
+                        top(deltaker: deltaker, pvm:$pvm, visElevtilbakemelding: $visElevtilbakemelding)
+                        hovedinnhold(deltaker: deltaker, pvm: $pvm, visElevTilbakemleding: $visElevtilbakemelding, lagerPDF: true)
                     }, filplassering: file)
                 case .failure(let error):
                     print(error)
@@ -72,11 +65,7 @@ struct top: View {
 struct hovedinnhold: View {
     @Dependency(\.defaultDatabase) var database
     var deltaker: Deltakere
-    var prøve: Prover
-    var oppgaver : [Oppgaver]
-    var kategorier: [Kategorier]
-    @Binding var poenger: [(Poenger, Prover.ID)]
-    var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)]
+    @Binding var pvm: PrøveViewModel
     @Binding var visElevTilbakemleding:VisElevTilbakemleding?
   
     var lagerPDF: Bool = false
@@ -90,7 +79,7 @@ struct hovedinnhold: View {
     var body: some View {
         VStack(alignment: .listRowSeparatorLeading){
             LazyVGrid(columns: poengKolonner, alignment: .leading, spacing: 15) {
-                ForEach(oppgaver) { oppgave in
+                ForEach(pvm.oppgaver) { oppgave in
                     VStack(spacing: 0) {
                         Text(oppgave.navn)
                             .frame(width: 50, height: 20, alignment: .center)
@@ -101,20 +90,23 @@ struct hovedinnhold: View {
                             .frame(width: 50, height: 20, alignment: .center)
                             .border(.primary)
                             .background(.orange)
-                        Text(poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng ?? "???")
+                        Text(poengSomString(oppgaveId: oppgave.id))
                             .frame(width: 50, height: 20, alignment: .center)
                             .border(.primary)
                     }
                 }
             }
             LazyVGrid(columns: kategoriKolonner, spacing: 30) {
-                ForEach(Array(kategorier.filter({$0.proveId == prøve.id}).enumerated()), id: \.element.id) { kategoriIndex, kategori in
-                    if(oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id})) {
+                ForEach(Array(pvm.kategorier.filter({$0.proveId == pvm.prøve?.id ?? ""}).enumerated()), id: \.element.id) { kategoriIndex, kategori in
+                    if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id})) {
                         VStack {
                             Text(kategori.navn)
                             kakediagram(desimaltall: kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori), farge:farger[kategoriIndex % farger.count])
                                     .frame(width: 150, height: 150, alignment: .center)
-                            Text(String(kategoriDetakerPoeng(kategori: kategori)) + "/" + String(kategoriMaxPoeng(kategori: kategori)))
+                            let deltakerPoeng = String(kategoriDetakerPoeng(kategori: kategori))
+                            let maxPoeng = String(kategoriMaxPoeng(kategori: kategori))
+                            let total = deltakerPoeng + "/" + maxPoeng
+                            Text(total)
                         }
                     }
                 }
@@ -146,10 +138,10 @@ struct hovedinnhold: View {
                     }
             }
                 
-            if(prøve.visEleverKarakter){
+            if(pvm.prøve?.visEleverKarakter ?? true){
                 HStack {
                     Text("Karakter: ")
-                    karakterView(deltaker: deltaker, oppgaver: oppgaver, poenger: $poenger, indeks: 1, låstKarakter: Binding.constant(deltaker.låstKarakter), lagerPDF: lagerPDF)
+                    karakterView(deltaker: deltaker, pvm: pvm, indeks: 1, låstKarakter: Binding.constant(deltaker.låstKarakter), lagerPDF: lagerPDF)
                 }
             }
                 
@@ -161,11 +153,15 @@ struct hovedinnhold: View {
     
     
 
+    func poengSomString(oppgaveId: Oppgaver.ID) -> String {
+        let poengString = pvm.poenger.first(where: {$0.0.oppgaveId == oppgaveId && $0.0.deltakerId == deltaker.id})?.0.poeng ?? "???"
+        return poengString
+    }
     
     func kategoriMaxPoeng(kategori: Kategorier) -> Double {
         var sum: Double = 0
-        for oppgave in oppgaver {
-            if(oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
+        for oppgave in pvm.oppgaver {
+            if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
                 if let maksPoeng = oppgave.maksPoeng {
                     sum += maksPoeng
                 }
@@ -180,9 +176,9 @@ struct hovedinnhold: View {
         formatter.decimalSeparator = "."
         formatter.groupingSeparator = ""
         var sum: Double = 0
-        for oppgave in oppgaver {
-            if(oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
-                if let maksPoengString = poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng{
+        for oppgave in pvm.oppgaver {
+            if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
+                if let maksPoengString = pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng{
                     if let maksPoeng = formatter.number(from: maksPoengString) as? Double {
                         sum += maksPoeng
                     }
@@ -200,7 +196,7 @@ struct hovedinnhold: View {
       var taMedHøy: Bool = false
       var taMedMiddels: Bool = false
       var taMedLav: Bool = false
-      for kategori in kategorier {
+      for kategori in pvm.kategorier {
           if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > (tilbakemeldinger[0].nedreGrense ?? 66) / 100) {
                   høy += kategori.navn + ", "
                   taMedHøy = true

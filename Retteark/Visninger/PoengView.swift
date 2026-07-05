@@ -35,16 +35,7 @@ struct PoengView: View {
         }
     }
     
-    func lagrePoeng() async{
-        await withErrorReporting {
-            try await database.write { db in
-                if let poeng = poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0{
-                    let midlertidigPoeng = Poenger(oppgaveId: poeng.oppgaveId, deltakerId: poeng.deltakerId, poeng: poengVerdi ?? "", id: poeng.id)
-                    try Poenger.update(midlertidigPoeng).execute(db)
-                }
-            }
-        }
-    }
+
     
     private func poengInputfelt(binding: Binding<String>) -> some View {
         tallEllerStrekVisning(tekst: binding, tittel: binding.wrappedValue)

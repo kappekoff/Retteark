@@ -10,19 +10,14 @@ import SQLiteData
 
 
 struct ContentView: View {
-    @Dependency(\.defaultDatabase) var database
     var valgtKlasseID: Klasser.ID?
     var valgtPrøveID: Prover.ID?
+    
+    @State var pvm: PrøveViewModel = PrøveViewModel()
     
     @State var valgtKlasse: Klasser? = nil
     @State var valgtPrøve: Prover? = nil
     
-    @State var prøve: Prover? = nil
-    @State var oppgaver: [Oppgaver] = []
-    @State var deltakere: [Deltakere] = []
-    @State var poenger: [(Poenger, Prover.ID)] = []
-    @State var kategorier: [Kategorier] = []
-    @State var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)] = []
     
     @State var viserSheet: VisElevTilbakemleding? = nil
     @State var visFilvelger: Bool = false
@@ -64,11 +59,11 @@ struct ContentView: View {
                              } catch {
                                  print(error.localizedDescription)
                              }
-                             for deltaker in deltakere {
-                                 if let prøve = prøve {
+                             for deltaker in pvm.deltakere {
+                                 if let prøve = pvm.prøve {
                                      lagPDF(innhold: VStack {
                                          Text(deltaker.navn).font(.largeTitle)
-                                         hovedinnhold(deltaker: deltaker, prøve: prøve, oppgaver: oppgaver, kategorier: kategorier, poenger: $poenger, oppgaverKategorier: oppgaverKategorier, visElevTilbakemleding: Binding.constant(.valgtElev(deltaker: deltaker)), lagerPDF: true)
+                                         hovedinnhold(deltaker: deltaker, pvm: $pvm, visElevTilbakemleding: Binding.constant(.valgtElev(deltaker: deltaker)), lagerPDF: true)
                                      }, filplassering: dataPath.appendingPathComponent("\(prøve.navn)_\(deltaker.navn).pdf", conformingTo: .pdf))
                                  }
                              }
@@ -89,11 +84,11 @@ struct ContentView: View {
                     .fullScreenCover(item: $viserSheet, onDismiss: {viserSheet = nil}){ viserSheet in
                         switch viserSheet{
                         case .valgtKategorier:
-                            kategoriView(viserSheet: $viserSheet, valgtPrøveID: valgtPrøveID,oppgaver: $oppgaver, kategorier: $kategorier, oppgaverKategorier: $oppgaverKategorier)
+                            kategoriView(viserSheet: $viserSheet, pvm: $pvm)
                         case .velgtInstillinger:
-                            instillinger(prøve: $prøve, oppgaver: $oppgaver, deltakere: $deltakere, kategorier: $kategorier, poenger: $poenger, visElevTilbakemleding: $viserSheet)
+                            instillinger(viserSheet: $viserSheet, pvm: $pvm)
                         case .velgtKlassesammendrag:
-                            Klassesammendrag(visElevTilbakemleding: $viserSheet, prøve: $prøve, deltakere: $deltakere, oppgaver: $oppgaver, kategorier: $kategorier, poenger: $poenger, oppgaverKategorier: $oppgaverKategorier)
+                            Klassesammendrag(viserSheet: $viserSheet, pvm: $pvm)
                         case .viserProgressView:
                             ProgressView("Lagrer tilbakemeldinger", value: tilbakemledingerLaget)
                                 .progressViewStyle(.circular)
@@ -103,30 +98,19 @@ struct ContentView: View {
                         }
                     }
                     ScrollView(.horizontal) {
-                        poengTabellView(prøve: $prøve, oppgaver: $oppgaver, deltakere: $deltakere, poenger: $poenger, kategorier: $kategorier, oppgaverKategorier: $oppgaverKategorier)
+                        poengTabellView(pvm: $pvm)
                             .padding([.bottom, .leading, .trailing])
                         
                     }
                     
                 }
                 .task {
-                    await hentPrøve()
-                    await hentOppgaver()
-                    await hentDeltakere()
-                    await hentPoenger()
-                    await hentKategorier()
-                    await hentOppgaverKategorierForProve()
+                    await pvm.oppdaterPrøve(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID)
                 }
                 .onChange(of: valgtPrøveID)  {
                     Task {
-                        await hentPrøve()
-                        await hentOppgaver()
-                        await hentDeltakere()
-                        await hentPoenger()
-                        await hentKategorier()
-                        await hentOppgaverKategorierForProve()
+                        await pvm.oppdaterPrøve(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID)
                     }
-                    
                 }
             }
             else {
@@ -134,69 +118,4 @@ struct ContentView: View {
             }
         }
     }
-    
-    func hentPrøve() async {
-        await withErrorReporting {
-            try await database.read { db in
-                prøve = try Prover
-                    .where { $0.id.eq(self.valgtPrøveID ?? "")}
-                    .fetchOne(db)
-            }
-        }
-    }
-    
-    func hentOppgaver() async {
-        await withErrorReporting {
-            try await database.read { db in
-                oppgaver = try Oppgaver
-                    .where { $0.proveId.eq(self.valgtPrøveID ?? "")}
-                    .fetchAll(db)
-            }
-        }
-    }
-    
-    func hentDeltakere() async {
-        await withErrorReporting {
-            try await database.read { db in
-                deltakere = try Deltakere
-                    .where { $0.proveId.eq(self.valgtPrøveID ?? "")}
-                    .order(by: {$0.navn.lower()})
-                    .fetchAll(db)
-            }
-        }
-    }
-    
-    func hentPoenger() async {
-        await withErrorReporting {
-            try await database.read { db in
-                poenger = try Poenger.join(Oppgaver.all) {$0.oppgaveId.eq($1.id)}
-                    .where{$1.proveId.eq(valgtPrøveID ?? "")}
-                    .select {($0, $1.proveId)}
-                    .fetchAll(db)
-            }
-        }
-    }
-    
-    func hentOppgaverKategorierForProve() async {
-        await withErrorReporting {
-            try await database.read { db in
-                oppgaverKategorier = try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId.eq($1.id) }
-                    .where{ $1.proveId.eq(valgtPrøveID ?? "")}
-                    .select{($0, $1)}
-                    .fetchAll(db)
-            }
-        }
-    }
-   
-   
-   func hentKategorier() async {
-       await withErrorReporting {
-           try await database.read { db in
-               kategorier = try Kategorier
-                   .where{$0.proveId .eq(valgtPrøveID ?? "ingenvalgtPRøveID")}
-                   .fetchAll(db)
-           }
-       }
-   }
-    
 }
