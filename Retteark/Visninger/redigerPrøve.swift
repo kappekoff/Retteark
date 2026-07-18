@@ -9,16 +9,14 @@ import SwiftUI
 import SQLiteData
 
 struct redigerPr_ve: View {
-    var prøveId: Prover.ID
+    @Binding var pvm: PrøveViewModel
+
     @Binding var visKlassevisningSheet:VisKlassevisningSheet?
-    @Binding var prøver: [Prover]
     @Dependency(\.defaultDatabase) var database
 
     @State var prøvenavn: String = ""
     @State var visEleverKarakter: Bool = false
-    
-    @State var oppgaver: [Oppgaver] = []
-    @State var prøve: Prover? = nil
+
     var body: some View {
         NavigationStack {
             Section("Om prøven"){
@@ -26,7 +24,7 @@ struct redigerPr_ve: View {
                 Toggle("Vis karakter til elever", isOn: $visEleverKarakter)
             }
             .onChange(of: prøvenavn) {
-                let midlertidigProve = Prover(id: prøve?.id ?? "", navn: prøve?.navn ?? "", visEleverKarakter: prøve?.visEleverKarakter ?? false, klasseId: prøve?.klasseId ?? "")
+                let midlertidigProve = Prover(id: pvm.prøve?.id ?? "", navn: pvm.prøve?.navn ?? "", visEleverKarakter: pvm.prøve?.visEleverKarakter ?? false, klasseId: pvm.prøve?.klasseId ?? "")
                 Task {
                     await withErrorReporting {
                         try await database.write { db in
@@ -39,12 +37,12 @@ struct redigerPr_ve: View {
             }
             Section("Oppgaver") {
                 List() {
-                    ForEach($oppgaver) { oppgave in
+                    ForEach($pvm.oppgaver) { oppgave in
                         OppgaveVisning(oppgave: oppgave)
                     }
                     .onDelete(perform: slettOppgaveFraListe)
                     Button {
-                        let midlertidigOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: prøveId, maksPoeng: 1)
+                        let midlertidigOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: pvm.prøve?.id ?? "", maksPoeng: 1)
                         Task {
                             await withErrorReporting {
                                 try await database.write { db in
@@ -54,18 +52,16 @@ struct redigerPr_ve: View {
                                 }
                             }
                         }
-                        oppgaver.append(midlertidigOppgave)
+                        pvm.oppgaver.append(midlertidigOppgave)
                     } label: {
                         Image(systemName: "plus.circle").foregroundColor(.green)
                     }
                 }
             }.navigationTitle("Legg til Ny prøve")
         }
-        .task {
-            await hentOppgaver()
-            await hentPrøve()
-            prøvenavn = prøve?.navn ?? ""
-            visEleverKarakter = prøve?.visEleverKarakter ?? false
+        .onAppear() {
+            prøvenavn = pvm.prøve?.navn ?? ""
+            visEleverKarakter = pvm.prøve?.visEleverKarakter ?? false
         }
         HStack {
             Button("Lukk") {
@@ -73,31 +69,10 @@ struct redigerPr_ve: View {
             }
         }
     }
-    
-    func hentOppgaver() async {
-        await withErrorReporting {
-            try await database.read { db in
-                oppgaver = try Oppgaver
-                    .where { $0.id.eq(self.prøveId)}
-                    .fetchAll(db)
-            }
-        }
-    }
-    
-    func hentPrøve() async {
-        await withErrorReporting {
-            try await database.read { db in
-                prøve = try Prover
-                    .where { $0.id.eq(self.prøveId) }
-                    .fetchOne(db)
-            }
-        }
-    }
-                
-
+            
     
     func slettOppgaveFraListe(at offsets: IndexSet){
-        let oppgaverSomSkalSlettes = offsets.map { oppgaver[$0] }
+        let oppgaverSomSkalSlettes = offsets.map { pvm.oppgaver[$0] }
         oppgaverSomSkalSlettes.forEach { oppgave in
             Task {
                 await withErrorReporting {

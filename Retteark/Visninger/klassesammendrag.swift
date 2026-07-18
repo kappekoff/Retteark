@@ -10,7 +10,6 @@ import Charts
 import SQLiteData
 
 struct Klassesammendrag: View {
-    @Dependency(\.defaultDatabase) var database
     @Binding var viserSheet: VisElevTilbakemleding?
     @State var visFilvelger: Bool = false
     

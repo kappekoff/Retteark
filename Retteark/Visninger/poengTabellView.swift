@@ -34,7 +34,7 @@ struct poengTabellView: View {
             GridRow{
                 Image(systemName: "number")
                 ForEach($pvm.oppgaver){oppgave in
-                    maxPoengVisning(oppgave: oppgave)
+                    maxPoengVisning(pvm: pvm, oppgave: oppgave)
                         .onChange(of: oppgave.maksPoeng.wrappedValue) { gammelVerdi, nyVerdi in
                             //må endre her seneere
                             print("Endret maks poeng fra \(String(describing: gammelVerdi)) til \(String(describing: nyVerdi))")
@@ -77,7 +77,7 @@ struct oppgaveNavnCelle: View {
 struct karakterCeller: View {
     
     var deltaker: Deltakere
-    var pvm: PrøveViewModel
+    @Binding var pvm: PrøveViewModel
 
     var indeks: Int
     
@@ -87,7 +87,7 @@ struct karakterCeller: View {
     var body: some View {
         karakterView(deltaker: deltaker,pvm: pvm, indeks: indeks,låstKarakter: $låstKarakter)
             .border(.black)
-        karakterLa_sView(deltaker: deltaker, indeks: indeks, låstKarakter: $låstKarakter)
+        karakterLa_sView(pvm: $pvm, deltaker: deltaker, indeks: indeks, låstKarakter: $låstKarakter)
     }
 }
     

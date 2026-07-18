@@ -10,7 +10,7 @@ import SQLiteData
 
 struct karakterLa_sView: View {
     @Dependency(\.defaultDatabase) var database
-    
+    @Binding var pvm: PrøveViewModel
     var deltaker: Deltakere
     var indeks: Int
     @Binding var låstKarakter: Bool
@@ -19,7 +19,8 @@ struct karakterLa_sView: View {
     var body: some View {
         Button(action: {
             Task {
-                await låsKarakarakterForDeltaker()
+                låstKarakter.toggle()
+                await pvm.låsKarakarakterForDeltaker(nyVerdi: låstKarakter, deltaker: deltaker)
             }
         }, label: {
             Image(systemName: låstKarakter ? "lock.fill" : "lock.open.fill")
@@ -34,16 +35,5 @@ struct karakterLa_sView: View {
             låstKarakter = deltaker.låstKarakter
         }
 
-    }
-    
-    func låsKarakarakterForDeltaker() async {
-        låstKarakter.toggle()
-        var midlertidigDeltaker = deltaker
-        midlertidigDeltaker.låstKarakter = låstKarakter
-        withErrorReporting {
-            try database.write { db in
-                try Deltakere.update(midlertidigDeltaker).execute(db)
-            }
-        }
     }
 }

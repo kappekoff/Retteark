@@ -99,16 +99,37 @@ class PrøveViewModel {
        }
    }
     
-    func lagrePoeng(detaker: Deltakere, oppgave: Oppgaver) async {
+    func lagrePoeng(deltaker: Deltakere, oppgave: Oppgaver, nyVerdi: String) async {
         await withErrorReporting {
             try await database.write { db in
                 if let poeng = self.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0{
-                    let midlertidigPoeng = Poenger(oppgaveId: poeng.oppgaveId, deltakerId: poeng.deltakerId, poeng: poengVerdi ?? "", id: poeng.id)
+                    let midlertidigPoeng = Poenger(oppgaveId: poeng.oppgaveId, deltakerId: poeng.deltakerId, poeng: nyVerdi, id: poeng.id)
                     try Poenger.update(midlertidigPoeng).execute(db)
                 }
             }
         }
     }
     
+    func låsKarakarakterForDeltaker(nyVerdi: Bool, deltaker: Deltakere) async {
+        
+        if let indexTilDeltaker = self.deltakere.firstIndex(where: {$0.id == deltaker.id}) {
+            self.deltakere[indexTilDeltaker].låstKarakter = nyVerdi
+        }
+        var midlertidigDeltaker = deltaker
+        midlertidigDeltaker.låstKarakter = nyVerdi
+        withErrorReporting {
+            try database.write { db in
+                try Deltakere.update(midlertidigDeltaker).execute(db)
+            }
+        }
+    }
     
+    func oppdaterOppgaver(oppgave: Oppgaver) async {
+        await withErrorReporting {
+            try await database.write { db in
+                try Oppgaver.update(oppgave)
+                    .execute(db)
+            }
+        }
+    }
 }

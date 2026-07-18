@@ -9,13 +9,15 @@ import SwiftUI
 import SQLiteData
 
 struct klasseVisning: View {
+    @ObservationIgnored @Dependency(\.defaultDatabase) var database
     
+    @State var pvm: PrøveViewModel = PrøveViewModel()
+
     @State private var visSideKolonner = NavigationSplitViewVisibility.all
     @State private var valgtKlasseID: Klasser.ID?
     @State private var valgtPrøveID: Prover.ID?
     @State var visKlassevisningSheet: VisKlassevisningSheet? = nil
     
-    @Dependency(\.defaultDatabase) var database
     @State var klasser: [Klasser] = []
     @State var prøver: [Prover] = []
 
@@ -79,7 +81,7 @@ struct klasseVisning: View {
                                 }
                                 .tint(.red)
                                 Button {
-                                    visKlassevisningSheet = .redigerPrøve(prøveid: valgtPrøve.id)
+                                    visKlassevisningSheet = .redigerPrøve
                                 } label: {
                                     Image(systemName: "square.and.pencil")
                                 }
@@ -123,7 +125,7 @@ struct klasseVisning: View {
                     }
                     Spacer()
                 }
-                ContentView(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID)
+                ContentView(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID, pvm: $pvm)
                 Spacer()
             }
             
@@ -146,8 +148,8 @@ struct klasseVisning: View {
                 }
             case .redigerKlasse(let klasseid):
                 redigerKlasse(valgtKlasseID: klasseid, visKlassevisningSheet: $visKlassevisningSheet, klasser: $klasser)
-            case .redigerPrøve( let prøveid):
-                redigerPr_ve(prøveId: prøveid, visKlassevisningSheet: $visKlassevisningSheet, prøver: $prøver)
+            case .redigerPrøve:
+                redigerPr_ve(pvm: $pvm, visKlassevisningSheet: $visKlassevisningSheet)
             }
         }
     }

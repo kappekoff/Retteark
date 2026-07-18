@@ -9,6 +9,7 @@ import SwiftUI
 import SQLiteData
 
 struct maxPoengVisning: View {
+    var pvm: PrøveViewModel
     @Binding var oppgave: Oppgaver
     @Dependency(\.defaultDatabase) var database
 
@@ -20,14 +21,8 @@ struct maxPoengVisning: View {
             .border(.black)
             .multilineTextAlignment(.center)
             .onChange(of: oppgave) {
-                let oppgaveSomSkalLagres = oppgave
                 Task {
-                    await withErrorReporting {
-                        try await database.write { db in
-                            try Oppgaver.update(oppgaveSomSkalLagres)
-                                .execute(db)
-                        }
-                    }
+                    await pvm.oppdaterOppgaver(oppgave: oppgave)
                 }
             }
     }

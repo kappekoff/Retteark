@@ -13,11 +13,7 @@ struct ContentView: View {
     var valgtKlasseID: Klasser.ID?
     var valgtPrøveID: Prover.ID?
     
-    @State var pvm: PrøveViewModel = PrøveViewModel()
-    
-    @State var valgtKlasse: Klasser? = nil
-    @State var valgtPrøve: Prover? = nil
-    
+    @Binding var pvm: PrøveViewModel
     
     @State var viserSheet: VisElevTilbakemleding? = nil
     @State var visFilvelger: Bool = false
