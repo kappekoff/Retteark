@@ -27,12 +27,12 @@ class PrøveViewModel {
         self.valgtKlasseID = valgtKlasseID
         self.valgtPrøveID = valgtPrøveID
         
-        async let nyPrøve = hentPrøve()
-        async let nyeOppgaver = hentOppgaver()
-        async let nyeDeltakere = hentDeltakere()
-        async let nyeKategorier = hentKategorier()
-        async let nyePoenger = hentPoenger()
-        async let nyeOppgaverKategorier = hentOppgaverKategorierForProve()
+        async let nyPrøve = hentPrøve(prøveID: self.valgtPrøveID ?? "")
+        async let nyeOppgaver = hentOppgaver(prøveID: self.valgtPrøveID ?? "")
+        async let nyeDeltakere = hentDeltakere(prøveID: self.valgtPrøveID ?? "")
+        async let nyeKategorier = hentKategorier(prøveID: self.valgtPrøveID ?? "")
+        async let nyePoenger = hentPoenger(prøveID: self.valgtPrøveID ?? "")
+        async let nyeOppgaverKategorier = hentOppgaverKategorierForProve(prøveID: self.valgtPrøveID ?? "")
         
         let (prøveResultat,
              oppgaverResultat,
@@ -55,12 +55,10 @@ class PrøveViewModel {
 
     }
     
-    func hentPrøve() async -> Prover? {
-        var nyPrøve: Prover? = nil
-        let prøveID = valgtPrøveID
-        await withErrorReporting {
+    nonisolated func hentPrøve(prøveID: Prover.ID?) async -> Prover? {
+        let nyPrøve = await withErrorReporting {
             try await database.read { db in
-                nyPrøve = try Prover
+                try Prover
                     .where { $0.id.eq(prøveID ?? "")}
                     .fetchOne(db)
             }
@@ -68,81 +66,68 @@ class PrøveViewModel {
         return nyPrøve
     }
     
-    func hentOppgaver() async -> [Oppgaver] {
-        var nyeOppgaver: [Oppgaver] = []
-        let prøveID = valgtPrøveID
-        await withErrorReporting {
+    nonisolated func hentOppgaver(prøveID: Prover.ID?) async -> [Oppgaver] {
+        let nyeOppgaver = await withErrorReporting {
             try await database.read { db in
-                nyeOppgaver = try Oppgaver
+                try Oppgaver
                     .where { $0.proveId.eq(prøveID ?? "")}
                     .fetchAll(db)
             }
         }
-        return nyeOppgaver
+        return nyeOppgaver ?? []
     }
     
-    func hentDeltakere() async -> [Deltakere] {
-        var nyeDeltakere: [Deltakere] = []
-        let prøveID = valgtPrøveID
-        await withErrorReporting {
+    nonisolated func hentDeltakere(prøveID: Prover.ID?) async -> [Deltakere] {
+        let nyeDeltakere = await withErrorReporting {
             try await database.read { db in
-                nyeDeltakere = try Deltakere
+                try Deltakere
                     .where { $0.proveId.eq(prøveID ?? "")}
                     .order(by: {$0.navn.lower()})
                     .fetchAll(db)
             }
         }
-        return nyeDeltakere
+        return nyeDeltakere ?? []
     }
     
-    func hentPoenger() async -> [PoengNøkkel: Poenger] {
-        var poengerFraDatabase: [(Poenger, Prover.ID)] = []
-        let prøveID = valgtPrøveID
-        await withErrorReporting {
+    nonisolated func hentPoenger(prøveID: Prover.ID) async -> [PoengNøkkel: Poenger] {
+        let poengerFraDatabase = await withErrorReporting {
             try await database.read { db in
-                poengerFraDatabase = try Poenger.join(Oppgaver.all) {$0.oppgaveId.eq($1.id)}
-                    .where{$1.proveId.eq(prøveID ?? "")}
+                try Poenger.join(Oppgaver.all) {$0.oppgaveId.eq($1.id)}
+                    .where{$1.proveId.eq(prøveID)}
                     .select {($0, $1.proveId)}
                     .fetchAll(db)
             }
         }
-        
+    
         var poengerDict: [PoengNøkkel: Poenger]  = [:]
-        for poeng in poengerFraDatabase {
+        for poeng in poengerFraDatabase ?? [] {
             poengerDict[PoengNøkkel(deltakerId: poeng.0.deltakerId, oppgaveId: poeng.0.oppgaveId)] = poeng.0
         }
-        
         return poengerDict
-        
-        
     }
     
-    func hentOppgaverKategorierForProve() async -> [(OppgaverKategorier, Oppgaver)]{
-        var nyeOppgaverKategorier:[(OppgaverKategorier, Oppgaver)] = []
-        let prøveID = valgtPrøveID
-        await withErrorReporting {
+    nonisolated func hentOppgaverKategorierForProve(prøveID:Prover.ID) async -> [(OppgaverKategorier, Oppgaver)]{
+        let nyeOppgaverKategorier = await withErrorReporting {
             try await database.read { db in
-                nyeOppgaverKategorier = try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId.eq($1.id) }
-                    .where{ $1.proveId.eq(prøveID ?? "")}
+                try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId.eq($1.id) }
+                    .where{ $1.proveId.eq(prøveID)}
                     .select{($0, $1)}
                     .fetchAll(db)
             }
         }
-        return nyeOppgaverKategorier
+        return nyeOppgaverKategorier ?? []
     }
    
    
-   func hentKategorier() async  -> [Kategorier]{
-       var nyeKategorier: [Kategorier] = []
-       let prøveID = valgtPrøveID
-       await withErrorReporting {
+    nonisolated func hentKategorier(prøveID: Prover.ID) async  -> [Kategorier]{
+       let nyeKategorier = await withErrorReporting {
            try await database.read { db in
-               nyeKategorier = try Kategorier
-                   .where{$0.proveId .eq(prøveID ?? "ingenvalgtPRøveID")}
+               try Kategorier
+                   .where{$0.proveId.eq(prøveID)}
                    .fetchAll(db)
            }
        }
-       return nyeKategorier
+       return nyeKategorier ?? []
    }
     
     func lagrePoeng(deltaker: Deltakere, oppgave: Oppgaver, nyVerdi: String) async {
@@ -170,7 +155,7 @@ class PrøveViewModel {
         }
     }
     
-    func oppdaterOppgaver(oppgave: Oppgaver) async {
+    nonisolated func oppdaterOppgaver(oppgave: Oppgaver) async {
         await withErrorReporting {
             try await database.write { db in
                 try Oppgaver.update(oppgave)
@@ -178,7 +163,6 @@ class PrøveViewModel {
             }
         }
     }
-    
 }
 
 struct PoengNøkkel: Hashable {

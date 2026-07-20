@@ -41,7 +41,7 @@ struct sumCelle: View {
     }
     
     func hentPoengForOppgave(oppgaveId: Oppgaver.ID) -> Double? {
-        var formatter: NumberFormatter  = NumberFormatter()
+        let formatter: NumberFormatter  = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.decimalSeparator = "."
         formatter.groupingSeparator = ""

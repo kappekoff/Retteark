@@ -24,7 +24,7 @@ struct PoengView: View {
             if(poengVerdi != nil) {
                 let binding = Binding<String>(get: {poengVerdi ?? ""},
                                               set: {nyVerdi in
-                    pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.id = nyVerdi
+                    pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng = nyVerdi
                     })
                 poengInputfelt(binding: binding)
             } else {

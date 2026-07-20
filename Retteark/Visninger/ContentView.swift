@@ -100,13 +100,8 @@ struct ContentView: View {
                     }
                     
                 }
-                .task {
+                .task(id: valgtPrøveID) {
                     await pvm.oppdaterPrøve(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID)
-                }
-                .onChange(of: valgtPrøveID)  {
-                    Task {
-                        await pvm.oppdaterPrøve(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID)
-                    }
                 }
             }
             else {
