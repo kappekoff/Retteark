@@ -173,7 +173,7 @@ struct kategoriSammendrag: View {
             if deltakerHarLevert(deltaker: deltaker){
                 for oppgave in pvm.oppgaver {
                     if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})){
-                        let poengSomString = pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng ?? ""
+                        let poengSomString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng ?? ""
                         if let poengSomTall = formatter.number(from: poengSomString) {
                             deltakerSum += poengSomTall.doubleValue
                         }
@@ -191,9 +191,9 @@ struct kategoriSammendrag: View {
         formatter.numberStyle = .decimal
         formatter.decimalSeparator = "."
         formatter.groupingSeparator = ""
-        for poeng in pvm.poenger {
-            if(poeng.0.deltakerId == deltaker.id) {
-                if (formatter.number(from: poeng.0.poeng) != nil)  {
+        for poeng in pvm.poenger.values {
+            if(poeng.deltakerId == deltaker.id) {
+                if (formatter.number(from: poeng.poeng) != nil)  {
                     return true
                 }
             }

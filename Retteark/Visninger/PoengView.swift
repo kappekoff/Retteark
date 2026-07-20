@@ -15,7 +15,7 @@ struct PoengView: View {
 
     @Binding var pvm: PrøveViewModel
     var poengVerdi: String? {
-        return pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng
+        return pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng
     }
     @State private var lagrePoengTimer: Task<Void, Never>?
     
@@ -24,9 +24,8 @@ struct PoengView: View {
             if(poengVerdi != nil) {
                 let binding = Binding<String>(get: {poengVerdi ?? ""},
                                               set: {nyVerdi in
-                    if let index = pvm.poenger.firstIndex(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id}) {
-                        pvm.poenger[index].0.poeng = nyVerdi
-                    }})
+                    pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.id = nyVerdi
+                    })
                 poengInputfelt(binding: binding)
             } else {
                 Text("Laster...")

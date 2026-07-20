@@ -154,7 +154,7 @@ struct hovedinnhold: View {
     
 
     func poengSomString(oppgaveId: Oppgaver.ID) -> String {
-        let poengString = pvm.poenger.first(where: {$0.0.oppgaveId == oppgaveId && $0.0.deltakerId == deltaker.id})?.0.poeng ?? "???"
+        let poengString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng ?? "???"
         return poengString
     }
     
@@ -178,7 +178,7 @@ struct hovedinnhold: View {
         var sum: Double = 0
         for oppgave in pvm.oppgaver {
             if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
-                if let maksPoengString = pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng{
+                if let maksPoengString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng {
                     if let maksPoeng = formatter.number(from: maksPoengString) as? Double {
                         sum += maksPoeng
                     }

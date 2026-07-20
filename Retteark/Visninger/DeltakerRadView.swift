@@ -22,14 +22,10 @@ struct deltakerRadView: View {
             })
             ForEach(pvm.oppgaver.enumerated(), id: \.element.id){ oppgaveIndeks, oppgave in
                 PoengView(deltaker: deltaker, oppgave: oppgave, pvm: $pvm)
-                    .focused($fokus, equals: .poengFokus(id: pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.id ?? "fant ikke poeng for denne cellen"))
+                    .focused($fokus, equals: .poengFokus(id: pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.id ?? "fant ikke poeng for denne cellen"))
                     .onSubmit {
                         if(poengerErTom(oppgave: oppgave)) {
-                            let poengIndeks = pvm.poenger.firstIndex(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})
-                            guard let poengIndeks = poengIndeks else {
-                                return
-                            }
-                            pvm.poenger[poengIndeks].0.poeng = oppgave.maksPoeng != nil ? String(oppgave.maksPoeng!) : ""
+                            pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng = oppgave.maksPoeng != nil ? String(oppgave.maksPoeng!) : ""
                         }
                         
                         let fokus_posisjon: Fokus = .poengFokus(id: nestePoenger(oppgaveIndeks: oppgaveIndeks)?.id ?? "")
@@ -57,11 +53,11 @@ struct deltakerRadView: View {
     
     func nestePoenger(oppgaveIndeks: Int) -> Poenger? {
         let nesteOppgave:Oppgaver = oppgaveIndeks >= (pvm.oppgaver.count - 1) ? pvm.oppgaver[0] : pvm.oppgaver[oppgaveIndeks+1]
-        return pvm.poenger.first(where: {$0.0.oppgaveId == nesteOppgave.id && $0.0.deltakerId == deltaker.id})?.0
+        return pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: nesteOppgave.id)]
     }
     
     func poengerErTom(oppgave: Oppgaver) -> Bool {
-        return pvm.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0.poeng == ""
+        return pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng == ""
     }
 }
 

@@ -53,7 +53,7 @@ struct poengTabellView: View {
         }
         .onAppear() {
             if(pvm.poenger.count > 0) {
-                fokus_posisjon = pvm.poenger[0].0.id
+                fokus_posisjon = pvm.poenger[PoengNøkkel(deltakerId: pvm.deltakere.first?.id ?? "", oppgaveId: pvm.oppgaver.first?.id ?? "")]?.id ?? ""
                 fokus = .poengFokus(id: fokus_posisjon)
             }
 

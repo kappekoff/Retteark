@@ -8,7 +8,7 @@
 import SwiftUI
 import SQLiteData
 
-
+@MainActor
 @Observable
 class PrøveViewModel {
     @ObservationIgnored @Dependency(\.defaultDatabase) var database
@@ -16,7 +16,7 @@ class PrøveViewModel {
     var prøve: Prover?
     var oppgaver: [Oppgaver] = []
     var deltakere: [Deltakere] = []
-    var poenger: [(Poenger, Prover.ID)] = []
+    var poenger: [PoengNøkkel: Poenger] = [:]
     var kategorier: [Kategorier] = []
     var oppgaverKategorier: [(OppgaverKategorier, Oppgaver)] = []
     
@@ -27,84 +27,130 @@ class PrøveViewModel {
         self.valgtKlasseID = valgtKlasseID
         self.valgtPrøveID = valgtPrøveID
         
-        await hentPrøve()
-        await hentOppgaver()
-        await hentDeltakere()
-        await hentPoenger()
-        await hentKategorier()
-        await hentOppgaverKategorierForProve()
+        async let nyPrøve = hentPrøve()
+        async let nyeOppgaver = hentOppgaver()
+        async let nyeDeltakere = hentDeltakere()
+        async let nyeKategorier = hentKategorier()
+        async let nyePoenger = hentPoenger()
+        async let nyeOppgaverKategorier = hentOppgaverKategorierForProve()
+        
+        let (prøveResultat,
+             oppgaverResultat,
+             deltakereResultat,
+             kategorierResultat,
+             poengerResultat,
+             oppgaverKategorierResultat) = await (nyPrøve,
+                                                  nyeOppgaver,
+                                                  nyeDeltakere,
+                                                  nyeKategorier,
+                                                  nyePoenger,
+                                                  nyeOppgaverKategorier)
+        print("antall poenger hentet \(oppgaverResultat.count)")
+        self.prøve = prøveResultat
+        self.oppgaver = oppgaverResultat
+        self.deltakere = deltakereResultat
+        self.kategorier = kategorierResultat
+        self.poenger = poengerResultat
+        self.oppgaverKategorier = oppgaverKategorierResultat
+
     }
     
-    func hentPrøve() async {
+    func hentPrøve() async -> Prover? {
+        var nyPrøve: Prover? = nil
+        let prøveID = valgtPrøveID
         await withErrorReporting {
             try await database.read { db in
-                prøve = try Prover
-                    .where { $0.id.eq(self.valgtPrøveID ?? "")}
+                nyPrøve = try Prover
+                    .where { $0.id.eq(prøveID ?? "")}
                     .fetchOne(db)
             }
         }
+        return nyPrøve
     }
     
-    func hentOppgaver() async {
+    func hentOppgaver() async -> [Oppgaver] {
+        var nyeOppgaver: [Oppgaver] = []
+        let prøveID = valgtPrøveID
         await withErrorReporting {
             try await database.read { db in
-                oppgaver = try Oppgaver
-                    .where { $0.proveId.eq(self.valgtPrøveID ?? "")}
+                nyeOppgaver = try Oppgaver
+                    .where { $0.proveId.eq(prøveID ?? "")}
                     .fetchAll(db)
             }
         }
+        return nyeOppgaver
     }
     
-    func hentDeltakere() async {
+    func hentDeltakere() async -> [Deltakere] {
+        var nyeDeltakere: [Deltakere] = []
+        let prøveID = valgtPrøveID
         await withErrorReporting {
             try await database.read { db in
-                deltakere = try Deltakere
-                    .where { $0.proveId.eq(self.valgtPrøveID ?? "")}
+                nyeDeltakere = try Deltakere
+                    .where { $0.proveId.eq(prøveID ?? "")}
                     .order(by: {$0.navn.lower()})
                     .fetchAll(db)
             }
         }
+        return nyeDeltakere
     }
     
-    func hentPoenger() async {
+    func hentPoenger() async -> [PoengNøkkel: Poenger] {
+        var poengerFraDatabase: [(Poenger, Prover.ID)] = []
+        let prøveID = valgtPrøveID
         await withErrorReporting {
             try await database.read { db in
-                poenger = try Poenger.join(Oppgaver.all) {$0.oppgaveId.eq($1.id)}
-                    .where{$1.proveId.eq(valgtPrøveID ?? "")}
+                poengerFraDatabase = try Poenger.join(Oppgaver.all) {$0.oppgaveId.eq($1.id)}
+                    .where{$1.proveId.eq(prøveID ?? "")}
                     .select {($0, $1.proveId)}
                     .fetchAll(db)
             }
         }
+        
+        var poengerDict: [PoengNøkkel: Poenger]  = [:]
+        for poeng in poengerFraDatabase {
+            poengerDict[PoengNøkkel(deltakerId: poeng.0.deltakerId, oppgaveId: poeng.0.oppgaveId)] = poeng.0
+        }
+        
+        return poengerDict
+        
+        
     }
     
-    func hentOppgaverKategorierForProve() async {
+    func hentOppgaverKategorierForProve() async -> [(OppgaverKategorier, Oppgaver)]{
+        var nyeOppgaverKategorier:[(OppgaverKategorier, Oppgaver)] = []
+        let prøveID = valgtPrøveID
         await withErrorReporting {
             try await database.read { db in
-                oppgaverKategorier = try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId.eq($1.id) }
-                    .where{ $1.proveId.eq(valgtPrøveID ?? "")}
+                nyeOppgaverKategorier = try OppgaverKategorier.join(Oppgaver.all) { $0.OppgaveId.eq($1.id) }
+                    .where{ $1.proveId.eq(prøveID ?? "")}
                     .select{($0, $1)}
                     .fetchAll(db)
             }
         }
+        return nyeOppgaverKategorier
     }
    
    
-   func hentKategorier() async {
+   func hentKategorier() async  -> [Kategorier]{
+       var nyeKategorier: [Kategorier] = []
+       let prøveID = valgtPrøveID
        await withErrorReporting {
            try await database.read { db in
-               kategorier = try Kategorier
-                   .where{$0.proveId .eq(valgtPrøveID ?? "ingenvalgtPRøveID")}
+               nyeKategorier = try Kategorier
+                   .where{$0.proveId .eq(prøveID ?? "ingenvalgtPRøveID")}
                    .fetchAll(db)
            }
        }
+       return nyeKategorier
    }
     
     func lagrePoeng(deltaker: Deltakere, oppgave: Oppgaver, nyVerdi: String) async {
-        await withErrorReporting {
-            try await database.write { db in
-                if let poeng = self.poenger.first(where: {$0.0.oppgaveId == oppgave.id && $0.0.deltakerId == deltaker.id})?.0{
-                    let midlertidigPoeng = Poenger(oppgaveId: poeng.oppgaveId, deltakerId: poeng.deltakerId, poeng: nyVerdi, id: poeng.id)
-                    try Poenger.update(midlertidigPoeng).execute(db)
+        if var poeng = self.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)] {
+            poeng.poeng = nyVerdi
+            await withErrorReporting {
+                try await database.write { db in
+                        try Poenger.update(poeng).execute(db)
                 }
             }
         }
@@ -132,4 +178,10 @@ class PrøveViewModel {
             }
         }
     }
+    
+}
+
+struct PoengNøkkel: Hashable {
+    var deltakerId: String
+    var oppgaveId: String
 }

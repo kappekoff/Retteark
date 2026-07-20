@@ -116,7 +116,7 @@ struct instillinger: View {
                         try  Poenger.insert{midlertidigPoeng}.execute(db)
                     }
                 }
-                pvm.poenger.append((midlertidigPoeng, pvm.prøve?.id ?? "" ))
+                pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: nyOppgave.id)]
             }
         }
         pvm.oppgaver.append(nyOppgave)
