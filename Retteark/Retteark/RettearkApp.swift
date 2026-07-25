@@ -83,6 +83,16 @@ struct RettearkApp: App {
             .execute(db)
             try #sql(
               """
+              CREATE TABLE "Proverdeler" (
+                  "id" TEXT PRIMARY KEY,
+                  "navn" TEXT,
+                  "proveId" TEXT NOT NULL REFERENCES "Prover" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+              ) STRICT
+              """
+            )
+            .execute(db)
+            try #sql(
+              """
                CREATE TABLE "Deltakere" (
                     "id" TEXT PRIMARY KEY,
                     "navn" TEXT,
@@ -99,7 +109,7 @@ struct RettearkApp: App {
                CREATE TABLE "Oppgaver" (
                    "id" TEXT PRIMARY KEY,
                    "navn" TEXT,
-                   "proveId" TEXT NOT NULL REFERENCES "Prover" ("id") ON DELETE CASCADE ON UPDATE NO ACTION,
+                   "provedelerId" TEXT NOT NULL REFERENCES "Proverdeler" ("id") ON DELETE CASCADE ON UPDATE NO ACTION,
                    "maksPoeng" REAL,
                    "gammelMaksPoeng" REAL
                ) STRICT
@@ -138,85 +148,212 @@ struct RettearkApp: App {
           }
         
         migrator.registerMigration("Populate with test data") { db in
-            @Dependency(\.date.now) var now
-            try #sql (
+
+            // 1) Klasse
+            try #sql(
                 """
-                    INSERT INTO Elever (id, navn, klasseId) VALUES
-                    ('elev1', 'Ola Nordmann', 'klasse1'),
-                    ('elev2', 'Kari Nordmann', 'klasse1'),
-                    ('elev3', 'Per Hansen', 'klasse2')
-                """
-            )
-            .execute(db)
-            try #sql (
-                """
-                    INSERT INTO Klasser (id, navn, skoleår) VALUES
-                    ('klasse1', '1A', '2023/2024'),
-                    ('klasse2', '2B', '2023/2024')
-                """
-            )
-            .execute(db)
-            try #sql (
-                """
-                    INSERT INTO Prover (id, navn, visEleverKarakter, klasseId) VALUES
-                    ('prove1', 'Matematikkprøve', 1, 'klasse1'),
-                    ('prove2', 'Norskprøve', 0, 'klasse1'),
-                    ('prove3', 'Naturfagprøve', 1, 'klasse2')
+                INSERT INTO Klasser (id, navn, skoleår) VALUES
+                ('klasse1', '3STA', '2025/2026')
                 """
             ).execute(db)
-            try #sql (
+
+            // 2) 30 elever med naturlige navn
+            try #sql(
                 """
-                    INSERT INTO Oppgaver (id, navn, proveId, maksPoeng, gammelMaksPoeng) VALUES
-                    ('oppgave1', '1', 'prove1', 10.0, NULL),
-                    ('oppgave2', '2', 'prove1', 5.0, NULL),
-                    ('oppgave3', '1a', 'prove2', 15.0, NULL),
-                    ('oppgave4', '1b', 'prove2', 20.0, NULL),
-                    ('oppgave5', '1', 'prove3', 25.0, NULL),
-                    ('oppgave6', '2', 'prove3', 30.0, NULL)
-                """
-            ).execute(db)
-            try #sql (
-                """
-                    INSERT INTO Poenger (id, oppgaveId, deltakerId, poeng) VALUES
-                    ('poeng1', 'oppgave1', 'deltaker1', '8'),
-                    ('poeng2', 'oppgave2', 'deltaker1', '4'),
-                    ('poeng3', 'oppgave1', 'deltaker2', '9'),
-                    ('poeng4', 'oppgave2', 'deltaker2', '5'),
-                    ('poeng5', 'oppgave3', 'deltaker3', '12'),
-                    ('poeng6', 'oppgave4', 'deltaker3', '18'),
-                    ('poeng7', 'oppgave3', 'deltaker4', '14'),
-                    ('poeng8', 'oppgave4', 'deltaker4', '20'),
-                    ('poeng9', 'oppgave5', 'deltaker5', '20'),
-                    ('poeng10', 'oppgave6', 'deltaker5', '25')
-                """
-            ).execute(db)
-            try #sql (
-                """
-                    INSERT INTO Deltakere (id, navn, proveId, låstKarakter, karakter, framovermelding) VALUES
-                    ('deltaker1', 'Ola Nordmann', 'prove1', 0, '', ''),
-                    ('deltaker2', 'Kari Nordmann', 'prove1', 0, '', ''),
-                    ('deltaker3', 'Ola Nordmann', 'prove2', 0, '', ''),
-                    ('deltaker4', 'Kari Nordmann', 'prove2', 0, '', ''),
-                    ('deltaker5', 'Per Hansen', 'prove3', 0, '', '')
-                """
-            ).execute(db)
-            try #sql (
-                """
-                    INSERT INTO Kategorier (id, navn, proveId) VALUES
-                    ('kategori1', 'linære funksjoner', 'prove1'),
-                    ('kategori2', 'ekponensialfunksjoner', 'prove1'),
-                    ('kategori3', 'andregradsfunksjoner', 'prove1')
+                INSERT INTO Elever (id, navn, klasseId) VALUES
+                ('elev1', 'Emma Hansen', 'klasse1'),
+                ('elev2', 'Noah Johansen', 'klasse1'),
+                ('elev3', 'Olivia Andersen', 'klasse1'),
+                ('elev4', 'Jakob Kristiansen', 'klasse1'),
+                ('elev5', 'Sofie Pedersen', 'klasse1'),
+                ('elev6', 'Lucas Nilsen', 'klasse1'),
+                ('elev7', 'Nora Larsen', 'klasse1'),
+                ('elev8', 'William Karlsen', 'klasse1'),
+                ('elev9', 'Sara Jensen', 'klasse1'),
+                ('elev10', 'Oskar Olsen', 'klasse1'),
+                ('elev11', 'Ingrid Berg', 'klasse1'),
+                ('elev12', 'Filip Haugen', 'klasse1'),
+                ('elev13', 'Maja Solberg', 'klasse1'),
+                ('elev14', 'Aksel Strand', 'klasse1'),
+                ('elev15', 'Frida Berge', 'klasse1'),
+                ('elev16', 'Magnus Dahl', 'klasse1'),
+                ('elev17', 'Emilie Vik', 'klasse1'),
+                ('elev18', 'Tobias Rud', 'klasse1'),
+                ('elev19', 'Amalie Foss', 'klasse1'),
+                ('elev20', 'Elias Moen', 'klasse1'),
+                ('elev21', 'Thea Bakke', 'klasse1'),
+                ('elev22', 'Sander Lund', 'klasse1'),
+                ('elev23', 'Mathilde Aas', 'klasse1'),
+                ('elev24', 'Henrik Skogen', 'klasse1'),
+                ('elev25', 'Julie Fjeld', 'klasse1'),
+                ('elev26', 'Kristian Nygård', 'klasse1'),
+                ('elev27', 'Vilde Sæther', 'klasse1'),
+                ('elev28', 'Isak Rønning', 'klasse1'),
+                ('elev29', 'Andrea Wold', 'klasse1'),
+                ('elev30', 'Martin Eide', 'klasse1')
                 """
             ).execute(db)
-            try #sql (
+
+            // 3) To prøver
+            try #sql(
                 """
-                    INSERT INTO OppgaverKategorier (id, KategoriId, OppgaveId) VALUES
-                    ('1', 'kategori1', 'oppgave1'),
-                    ('2', 'kategori2', 'oppgave1'),
-                    ('3', 'kategori3', 'oppgave1'),
-                    ('4', 'kategori1', 'oppgave2'),
-                    ('5', 'kategori2', 'oppgave2'),
-                    ('6', 'kategori3', 'oppgave2')
+                INSERT INTO Prover (id, navn, visEleverKarakter, klasseId) VALUES
+                ('proveKjemi', 'Naturfagsprøve: Kjemiske bindinger', 1, 'klasse1'),
+                ('proveDerivasjon', 'Matematikkprøve: Derivasjon', 1, 'klasse1')
+                """
+            ).execute(db)
+
+            // 4) Prøvedeler: Kjemiprøven har én del, Derivasjonsprøven har to
+            try #sql(
+                """
+                INSERT INTO Proverdeler (id, navn, proveId) VALUES
+                ('delKjemi1', 'Del 1', 'proveKjemi'),
+                ('delDerivasjon1', 'Del 1', 'proveDerivasjon'),
+                ('delDerivasjon2', 'Del 2', 'proveDerivasjon')
+                """
+            ).execute(db)
+
+            // 5) Oppgaver: Kjemi = 30 oppgaver i én del
+            try #sql(
+                """
+                WITH RECURSIVE seq(n) AS (
+                    SELECT 1
+                    UNION ALL
+                    SELECT n + 1 FROM seq WHERE n < 30
+                )
+                INSERT INTO Oppgaver (id, navn, provedelerId, maksPoeng, gammelMaksPoeng)
+                SELECT 'oppgaveKjemi' || n, CAST(n AS TEXT), 'delKjemi1', 10.0, NULL
+                FROM seq
+                """
+            ).execute(db)
+
+            // 6) Oppgaver: Derivasjon del 1 = 15 oppgaver (id 1–15)
+            try #sql(
+                """
+                WITH RECURSIVE seq(n) AS (
+                    SELECT 1
+                    UNION ALL
+                    SELECT n + 1 FROM seq WHERE n < 15
+                )
+                INSERT INTO Oppgaver (id, navn, provedelerId, maksPoeng, gammelMaksPoeng)
+                SELECT 'oppgaveDerivasjon' || n, CAST(n AS TEXT), 'delDerivasjon1', 10.0, NULL
+                FROM seq
+                """
+            ).execute(db)
+
+            // 7) Oppgaver: Derivasjon del 2 = 20 oppgaver (id fortsetter 16–35, navn 1–20)
+            try #sql(
+                """
+                WITH RECURSIVE seq(n) AS (
+                    SELECT 1
+                    UNION ALL
+                    SELECT n + 1 FROM seq WHERE n < 20
+                )
+                INSERT INTO Oppgaver (id, navn, provedelerId, maksPoeng, gammelMaksPoeng)
+                SELECT 'oppgaveDerivasjon' || (n + 15), CAST(n AS TEXT), 'delDerivasjon2', 10.0, NULL
+                FROM seq
+                """
+            ).execute(db)
+
+            // 8) 10 kategorier for hver prøve, med naturlige fagnavn
+            try #sql(
+                """
+                INSERT INTO Kategorier (id, navn, proveId) VALUES
+                ('kategoriKjemi1', 'Ionebinding', 'proveKjemi'),
+                ('kategoriKjemi2', 'Kovalent binding', 'proveKjemi'),
+                ('kategoriKjemi3', 'Polare bindinger', 'proveKjemi'),
+                ('kategoriKjemi4', 'Upolare bindinger', 'proveKjemi'),
+                ('kategoriKjemi5', 'Metallbinding', 'proveKjemi'),
+                ('kategoriKjemi6', 'Hydrogenbinding', 'proveKjemi'),
+                ('kategoriKjemi7', 'Elektronegativitet', 'proveKjemi'),
+                ('kategoriKjemi8', 'Molekylgeometri', 'proveKjemi'),
+                ('kategoriKjemi9', 'Van der Waals-krefter', 'proveKjemi'),
+                ('kategoriKjemi10', 'Bindingsenergi', 'proveKjemi'),
+                ('kategoriDerivasjon1', 'Derivasjonsregler', 'proveDerivasjon'),
+                ('kategoriDerivasjon2', 'Produktregelen', 'proveDerivasjon'),
+                ('kategoriDerivasjon3', 'Kvotientregelen', 'proveDerivasjon'),
+                ('kategoriDerivasjon4', 'Kjerneregelen', 'proveDerivasjon'),
+                ('kategoriDerivasjon5', 'Deriverte av polynomer', 'proveDerivasjon'),
+                ('kategoriDerivasjon6', 'Deriverte av trigonometriske funksjoner', 'proveDerivasjon'),
+                ('kategoriDerivasjon7', 'Deriverte av eksponentialfunksjoner', 'proveDerivasjon'),
+                ('kategoriDerivasjon8', 'Tangentlinjer', 'proveDerivasjon'),
+                ('kategoriDerivasjon9', 'Vekstfart', 'proveDerivasjon'),
+                ('kategoriDerivasjon10', 'Optimering', 'proveDerivasjon')
+                """
+            ).execute(db)
+
+            // 9) Kobling oppgave <-> kategori for Kjemiprøven (minst 3 ulike kategorier per oppgave, roterende)
+            try #sql(
+                """
+                WITH oppgaveNum AS (
+                    SELECT id AS oppgaveId,
+                           CAST(SUBSTR(id, LENGTH('oppgaveKjemi') + 1) AS INTEGER) AS n
+                    FROM Oppgaver
+                    WHERE id LIKE 'oppgaveKjemi%'
+                ),
+                offsets(o) AS (
+                    SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2
+                )
+                INSERT INTO OppgaverKategorier (id, KategoriId, OppgaveId)
+                SELECT
+                    on2.oppgaveId || '_kat' || off.o,
+                    'kategoriKjemi' || (((on2.n - 1 + off.o) % 10) + 1),
+                    on2.oppgaveId
+                FROM oppgaveNum on2
+                JOIN offsets off
+                """
+            ).execute(db)
+
+            // 10) Kobling oppgave <-> kategori for Derivasjonsprøven (n går 1–35 på tvers av begge deler)
+            try #sql(
+                """
+                WITH oppgaveNum AS (
+                    SELECT id AS oppgaveId,
+                           CAST(SUBSTR(id, LENGTH('oppgaveDerivasjon') + 1) AS INTEGER) AS n
+                    FROM Oppgaver
+                    WHERE id LIKE 'oppgaveDerivasjon%'
+                ),
+                offsets(o) AS (
+                    SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2
+                )
+                INSERT INTO OppgaverKategorier (id, KategoriId, OppgaveId)
+                SELECT
+                    on2.oppgaveId || '_kat' || off.o,
+                    'kategoriDerivasjon' || (((on2.n - 1 + off.o) % 10) + 1),
+                    on2.oppgaveId
+                FROM oppgaveNum on2
+                JOIN offsets off
+                """
+            ).execute(db)
+
+            // 11) Deltakere: alle 30 elever er deltaker på begge prøvene (30 x 2 = 60 rader)
+            try #sql(
+                """
+                INSERT INTO Deltakere (id, navn, proveId, låstKarakter, karakter, framovermelding)
+                SELECT
+                    'deltaker_' || p.id || '_' || e.id,
+                    e.navn,
+                    p.id,
+                    0,
+                    '',
+                    ''
+                FROM Elever e
+                CROSS JOIN Prover p
+                """
+            ).execute(db)
+
+            // 12) Poeng for hver oppgave: én rad per (oppgave, deltaker) på samme prøve
+            try #sql(
+                """
+                INSERT INTO Poenger (id, oppgaveId, deltakerId, poeng)
+                SELECT
+                    'poeng_' || o.id || '_' || d.id,
+                    o.id,
+                    d.id,
+                    CAST(ROUND(o.maksPoeng * (0.5 + (ABS(RANDOM()) % 50) / 100.0), 1) AS TEXT)
+                FROM Oppgaver o
+                JOIN Proverdeler pd ON pd.id = o.provedelerId
+                JOIN Deltakere d ON d.proveId = pd.proveId
                 """
             ).execute(db)
         }
@@ -253,11 +390,18 @@ struct Prover: Codable, Identifiable {
     var klasseId: String
 }
 
+@Table("Proverdeler")
+struct Proverdeler: Codable, Identifiable {
+    var id: String
+    var navn: String
+    var proveId: String
+}
+
 @Table("Oppgaver")
 struct Oppgaver: Codable, Identifiable, Equatable {
     var id: String
     var navn: String
-    var proveId: String
+    var provedelerId: String
     var maksPoeng: Double?
     var gammelMaksPoeng: Double?
 }

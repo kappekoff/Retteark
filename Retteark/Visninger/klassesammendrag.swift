@@ -205,7 +205,7 @@ struct kategoriSammendrag: View {
         var sum: Double = 0
         for oppgavekategori in pvm.oppgaverKategorier {
             if(oppgavekategori.0.KategoriId == kategori.id) {
-                sum += oppgavekategori.1.maksPoeng ?? 0
+                sum += 0 // må fikses pvm. oppgavekategori.1.maksPoeng ?? 0
             }
         }
         return sum

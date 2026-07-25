@@ -42,7 +42,7 @@ struct redigerPr_ve: View {
                     }
                     .onDelete(perform: slettOppgaveFraListe)
                     Button {
-                        let midlertidigOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: pvm.prøve?.id ?? "", maksPoeng: 1)
+                        let midlertidigOppgave = Oppgaver(id: UUID().uuidString, navn: "", provedelerId: pvm.prøveDeler.first?.id ?? "", maksPoeng: 1)
                         Task {
                             await withErrorReporting {
                                 try await database.write { db in
@@ -77,7 +77,7 @@ struct redigerPr_ve: View {
             Task {
                 await withErrorReporting {
                     try await database.write { db in
-                        let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, proveId: oppgave.proveId, maksPoeng: oppgave.maksPoeng)
+                        let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: oppgave.provedelerId, maksPoeng: oppgave.maksPoeng)
                         try  Oppgaver.delete(midlertidigOppgave).execute(db)
                     }
                 }
@@ -102,7 +102,7 @@ struct OppgaveVisning: View {
             Task {
                 await withErrorReporting {
                     try await database.write { db in
-                        let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, proveId: oppgave.proveId, maksPoeng: oppgave.maksPoeng)
+                        let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: oppgave.provedelerId, maksPoeng: oppgave.maksPoeng)
                         try  Oppgaver.update(midlertidigOppgave)
                             .execute(db)
                     }

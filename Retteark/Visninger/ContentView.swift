@@ -94,9 +94,7 @@ struct ContentView: View {
                         }
                     }
                     ScrollView(.horizontal) {
-                        poengTabellView(pvm: $pvm)
-                            .padding([.bottom, .leading, .trailing])
-                        
+                        ProverdelerTab(pvm: $pvm)
                     }
                     
                 }

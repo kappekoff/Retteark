@@ -19,6 +19,7 @@ struct leggTilNyPr_veVisning: View {
     @State var nyeOppgaver: String = "";
     @State var maksPoeng: Double? = nil
     let proveid = UUID().uuidString
+    let proverdelID = UUID().uuidString
     @State var elever: [Elever] = []
     
     var body: some View {
@@ -32,11 +33,11 @@ struct leggTilNyPr_veVisning: View {
                 HStack {
                     TextField("Oppgavenavn: 1-15, 1.a-d", text: $nyeOppgaver)
                         .onSubmit {
-                            leggTilNyeOppgaver(prøveId: UUID().uuidString)
+                            leggTilNyeOppgaver(prøvedelerId: proverdelID)
                         }
                     NumericTextField("Makspoeng", number: $maksPoeng, isDecimalAllowed: true)
                     Button("Legg til") {
-                        leggTilNyeOppgaver(prøveId: proveid)
+                        leggTilNyeOppgaver(prøvedelerId: proverdelID)
                     }
                 }
                 List() {
@@ -50,7 +51,7 @@ struct leggTilNyPr_veVisning: View {
                     }
                     .onDelete(perform: slettOppgaveFraListe)
                     Button {
-                        oppgaver.append(Oppgaver(id: UUID().uuidString, navn: "",  proveId: proveid, maksPoeng: 1, gammelMaksPoeng: 1))
+                        oppgaver.append(Oppgaver(id: UUID().uuidString, navn: "",  provedelerId: proverdelID, maksPoeng: 1, gammelMaksPoeng: 1))
                     } label: {
                         Image(systemName: "plus.circle").foregroundColor(.green)
                     }
@@ -69,11 +70,18 @@ struct leggTilNyPr_veVisning: View {
                                 prøver.append(midlertidigPrøve)
                             }
                         }
+                        await withErrorReporting {
+                            try await database.write { db in
+                                let midlertidigPrøvedel = Proverdeler(id: proverdelID, navn: "Del 1", proveId: proveid)
+                                try  Proverdeler.insert{midlertidigPrøvedel}.execute(db)
+                            }
+                        }
+
                         await hentElever()
                         for oppgave in oppgaver {
                             await withErrorReporting {
                                 try await database.write { db in
-                                    let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, proveId: proveid, maksPoeng: oppgave.maksPoeng)
+                                    let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: proverdelID, maksPoeng: oppgave.maksPoeng)
                                     try  Oppgaver.insert{midlertidigOppgave}.execute(db)
                                 }
                             }
@@ -108,8 +116,8 @@ struct leggTilNyPr_veVisning: View {
         oppgaver.remove(atOffsets: offsets)
     }
     
-    func leggTilNyeOppgaver(prøveId: String) {
-        let listeMedNyeOppgaver:[Oppgaver] = oppgaverFraListeMedOppgavenavn(listeMedOppgavenavn: lagOppgaver(input: nyeOppgaver), maksPoeng: maksPoeng, prøveId: prøveId)
+    func leggTilNyeOppgaver(prøvedelerId: String) {
+        let listeMedNyeOppgaver:[Oppgaver] = oppgaverFraListeMedOppgavenavn(listeMedOppgavenavn: lagOppgaver(input: nyeOppgaver), maksPoeng: maksPoeng, prøvedelerId: prøvedelerId)
         oppgaver.append(contentsOf: listeMedNyeOppgaver)
         nyeOppgaver = ""
     }

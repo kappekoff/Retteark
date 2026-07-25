@@ -102,7 +102,7 @@ struct instillinger: View {
     }
     
     func leggTilOppgave() async {
-        let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", proveId: pvm.prøve?.id ?? "", maksPoeng: 2)
+        let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", provedelerId: pvm.prøve?.id ?? "", maksPoeng: 2)
         Task {
             await withErrorReporting {
                 try await database.write { db in
@@ -128,7 +128,7 @@ struct instillinger: View {
             Task {
                 await withErrorReporting {
                     try await database.write { db in
-                        let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, proveId: oppgave.proveId, maksPoeng: oppgave.maksPoeng)
+                        let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: oppgave.provedelerId, maksPoeng: oppgave.maksPoeng)
                         try  Oppgaver.delete(midlertidigOppgave).execute(db)
                     }
                 }

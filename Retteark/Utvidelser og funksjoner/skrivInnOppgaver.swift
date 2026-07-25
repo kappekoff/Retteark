@@ -181,10 +181,10 @@ func lagOppgaver(input: String) -> [String] {
     return oppgaver
 }
 
-func oppgaverFraListeMedOppgavenavn(listeMedOppgavenavn: [String], maksPoeng: Double?, prøveId: String) -> [Oppgaver] {
+func oppgaverFraListeMedOppgavenavn(listeMedOppgavenavn: [String], maksPoeng: Double?, prøvedelerId: String) -> [Oppgaver] {
     var oppgaver:[Oppgaver] = []
     for oppgavenavn in listeMedOppgavenavn {
-        oppgaver.append(Oppgaver(id:UUID().uuidString ,navn: oppgavenavn, proveId: prøveId, maksPoeng: maksPoeng ?? 2))
+        oppgaver.append(Oppgaver(id:UUID().uuidString ,navn: oppgavenavn, provedelerId: prøvedelerId, maksPoeng: maksPoeng ?? 2))
     }
     return oppgaver
 }
