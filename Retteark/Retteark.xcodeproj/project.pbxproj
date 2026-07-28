@@ -23,7 +23,6 @@
 		94DF82F02878BB570054D5B8 /* RettearkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82EF2878BB570054D5B8 /* RettearkTests.swift */; };
 		94DF82FA2878BB570054D5B8 /* RettearkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82F92878BB570054D5B8 /* RettearkUITests.swift */; };
 		94DF82FC2878BB570054D5B8 /* RettearkUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82FB2878BB570054D5B8 /* RettearkUITestsLaunchTests.swift */; };
-		94F114C8301488FF00D302C7 /* ProverdelerTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F114C7301488FF00D302C7 /* ProverdelerTab.swift */; };
 		94FDCC042BCEBB6E00D4013B /* pdf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FDCC032BCEBB6E00D4013B /* pdf.swift */; };
 		DE05744F28C1F67E001D487B /* elevKategoriVisning.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE05744E28C1F67E001D487B /* elevKategoriVisning.swift */; };
 		DE05745128C6073B001D487B /* VisElevTilbakemleding.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE05745028C6073B001D487B /* VisElevTilbakemleding.swift */; };
@@ -87,7 +86,6 @@
 		94DF82F52878BB570054D5B8 /* RettearkUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RettearkUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		94DF82F92878BB570054D5B8 /* RettearkUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RettearkUITests.swift; sourceTree = "<group>"; };
 		94DF82FB2878BB570054D5B8 /* RettearkUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RettearkUITestsLaunchTests.swift; sourceTree = "<group>"; };
-		94F114C7301488FF00D302C7 /* ProverdelerTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProverdelerTab.swift; sourceTree = "<group>"; };
 		94FDCC032BCEBB6E00D4013B /* pdf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = pdf.swift; sourceTree = "<group>"; };
 		DE05744E28C1F67E001D487B /* elevKategoriVisning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = elevKategoriVisning.swift; sourceTree = "<group>"; };
 		DE05745028C6073B001D487B /* VisElevTilbakemleding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisElevTilbakemleding.swift; sourceTree = "<group>"; };
@@ -215,7 +213,6 @@
 			isa = PBXGroup;
 			children = (
 				94B82C4B28CBCF350086368A /* klasseVisning.swift */,
-				94F114C7301488FF00D302C7 /* ProverdelerTab.swift */,
 				DE0B672429B0E78B00DB8662 /* redigerPrøve.swift */,
 				DE425E0D28E193D4009CAB3E /* leggTilNyPrøveVisning.swift */,
 				DE0B670629AF684000DB8662 /* redigerKlasse.swift */,
@@ -412,7 +409,6 @@
 				DE24DD0628FEC72B008F8A77 /* instillinger.swift in Sources */,
 				DEE939872951D2DE002F292F /* klassesammendrag.swift in Sources */,
 				DE0620D928D1F482008AF4EA /* Tilbakemelding.swift in Sources */,
-				94F114C8301488FF00D302C7 /* ProverdelerTab.swift in Sources */,
 				94B82C4C28CBCF350086368A /* klasseVisning.swift in Sources */,
 				94CC3007289B046800A193F4 /* NumericTextField.swift in Sources */,
 				949429E5293D243C00543B19 /* bakgrunsfarger.swift in Sources */,

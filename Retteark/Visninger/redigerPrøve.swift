@@ -38,7 +38,7 @@ struct redigerPr_ve: View {
             Section("Oppgaver") {
                 List() {
                     ForEach($pvm.oppgaver) { oppgave in
-                        OppgaveVisning(oppgave: oppgave)
+                        OppgaveVisning(pvm: pvm, oppgave: oppgave)
                     }
                     .onDelete(perform: slettOppgaveFraListe)
                     Button {
@@ -90,6 +90,7 @@ struct redigerPr_ve: View {
 
 struct OppgaveVisning: View {
     @Dependency(\.defaultDatabase) var database
+    var pvm: PrøveViewModel
     @Binding var oppgave: Oppgaver
 
     var body: some View {
@@ -97,6 +98,11 @@ struct OppgaveVisning: View {
             TextField("Oppgavenavn", text: $oppgave.navn)
             Spacer()
             NumericTextField("Makspoeng", number: $oppgave.maksPoeng, isDecimalAllowed: true)
+            Picker("Prøvedel", selection: $oppgave.provedelerId) {
+                ForEach(pvm.prøveDeler) { provedel in
+                    Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
+                }
+            }
         }
         .onChange(of: oppgave) {
             Task {

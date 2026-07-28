@@ -18,6 +18,7 @@ struct ContentView: View {
     @State var viserSheet: VisElevTilbakemleding? = nil
     @State var visFilvelger: Bool = false
     @State var tilbakemledingerLaget: Double = 0.0
+    @State private var valgtProverdel: Proverdeler.ID?
     
     
     var body: some View {
@@ -25,6 +26,14 @@ struct ContentView: View {
             if let valgtPrøveID = valgtPrøveID {
                 VStack {
                     HStack {
+                        if pvm.prøveDeler.count > 1 {
+                            Picker("Prøvedel", selection: $valgtProverdel) {
+                                ForEach(pvm.prøveDeler) { provedel in
+                                    Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                        }
                         Button(action: {
                             viserSheet = .valgtKategorier
                             
@@ -93,9 +102,25 @@ struct ContentView: View {
                             Text("Du skal aldri komme hit")
                         }
                     }
-                    ScrollView(.horizontal) {
-                        ProverdelerTab(pvm: $pvm)
+                    if(pvm.lastetPrøveID == valgtPrøveID) {
+                        ScrollView(.horizontal) {
+                            poengTabellView(pvm: $pvm)
+                                .padding([.bottom, .leading, .trailing])
+                                .task(id: pvm.prøveDeler.map(\.id)) {
+                                    if(valgtProverdel == nil || !pvm.prøveDeler.contains(where: {$0.id == valgtProverdel})) {
+                                        valgtProverdel = pvm.prøveDeler.first?.id
+                                    }
+                                }
+                                .task(id: valgtProverdel) {
+                                    guard let valgtProverdel = valgtProverdel else {return}
+                                    await pvm.oppdaterValgtPrøvedel(valgtPrøvedel: valgtProverdel)
+                                }
+                        }
                     }
+                    else {
+                        ProgressView()
+                    }
+                    
                     
                 }
                 .task(id: valgtPrøveID) {

@@ -126,7 +126,7 @@ struct klasseVisning: View {
                     Spacer()
                 }
                 ContentView(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID, pvm: $pvm)
-                Spacer()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             
         }

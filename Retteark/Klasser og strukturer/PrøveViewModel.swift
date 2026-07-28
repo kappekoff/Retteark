@@ -27,39 +27,82 @@ class PrøveViewModel {
     
     var valgtKlasseID: Klasser.ID?
     var valgtPrøveID: Prover.ID?
+    var lastetPrøveID: Prover.ID?
+    
+    private var prøvedelLasterToken: Int = 0
+    private var prøveLasterToken: Int = 0
     
     func oppdaterValgtPrøvedel(valgtPrøvedel: Proverdeler.ID) async {
+        self.prøvedelLasterToken += 1
+        let egetprøvedelLasterToken = self.prøvedelLasterToken
+        
         
         async let nyeOppgaver = hentOppgaver(prøvedelerID: valgtPrøvedel)
         async let nyePoenger = hentPoenger(prøvedelerID: valgtPrøvedel)
         
         let (oppgaverResultat, poengerResultat) = await (nyeOppgaver,nyePoenger)
-        self.oppgaver = oppgaverResultat
-        self.poenger = poengerResultat
+        
+        if(egetprøvedelLasterToken == self.prøvedelLasterToken) {
+            self.oppgaver = oppgaverResultat
+            self.poenger = poengerResultat
+        }
+        else{
+            print("racecondition når endrer prøve")
+        }
         
     }
     
     func  oppdaterPrøve(valgtKlasseID: Klasser.ID, valgtPrøveID: Prover.ID) async {
+        self.prøveLasterToken += 1
+        let egetprøveLasterToken = self.prøveLasterToken
+        
         self.valgtKlasseID = valgtKlasseID
         self.valgtPrøveID = valgtPrøveID
         
+        
+        self.oppgaver = []
+        self.poenger = [:]
+        self.alleOppgaver = []
+        self.allePoenger = [:]
+        self.prøveDeler = []
+        
+        
         async let nyPrøve = hentPrøve(prøveID: self.valgtPrøveID ?? "")
+        async let nyPrøvedel = hentProverdeler(prøveID: self.valgtPrøveID ?? "")
+        async let nyAlleOppgaver = hentAlleOppgaver(prøveID: self.valgtPrøveID ?? "")
+        async let nyAllePoenger = hentAllePoenger(prøveID: self.valgtPrøveID ?? "")
         async let nyeDeltakere = hentDeltakere(prøveID: self.valgtPrøveID ?? "")
         async let nyeKategorier = hentKategorier(prøveID: self.valgtPrøveID ?? "")
         async let nyeOppgaverKategorier = hentOppgaverKategorierForProve(prøveID: self.valgtPrøveID ?? "")
         
+        
         let (prøveResultat,
+             prøvedelerResultat,
+             alleOppgaverResultat,
+             allePoengerResultat,
              deltakereResultat,
              kategorierResultat,
              oppgaverKategorierResultat) = await (nyPrøve,
+                                                  nyPrøvedel,
+                                                  nyAlleOppgaver,
+                                                  nyAllePoenger,
                                                   nyeDeltakere,
                                                   nyeKategorier,
                                                   nyeOppgaverKategorier)
-        self.prøve = prøveResultat
-        self.deltakere = deltakereResultat
-        self.kategorier = kategorierResultat
-        self.oppgaverKategorier = oppgaverKategorierResultat
-
+        
+        if(egetprøveLasterToken == self.prøveLasterToken) {
+            self.prøve = prøveResultat
+            self.prøveDeler = prøvedelerResultat
+            self.alleOppgaver = alleOppgaverResultat
+            self.allePoenger = allePoengerResultat
+            self.deltakere = deltakereResultat
+            self.kategorier = kategorierResultat
+            self.oppgaverKategorier = oppgaverKategorierResultat
+            self.lastetPrøveID = self.prøve?.id 
+        }
+        else {
+            print("racecondition når endrer prøve")
+        }
     }
     
     nonisolated func hentPrøve(prøveID: Prover.ID?) async -> Prover? {
@@ -71,6 +114,19 @@ class PrøveViewModel {
             }
         }
         return nyPrøve
+    }
+    
+    nonisolated func hentPrøvedeler(prøveID: Prover.ID?) async -> [Proverdeler] {
+        let nyPrøvedeler = await withErrorReporting {
+            try await database.read { db in
+                try
+                Proverdeler
+                    .where {$0.proveId.eq(prøveID ?? "")}
+                    .fetchAll(db)
+            }
+        }
+        
+        return nyPrøvedeler ?? []
     }
     
     nonisolated func hentAlleOppgaver(prøveID: Proverdeler.ID?) async -> [Oppgaver] {

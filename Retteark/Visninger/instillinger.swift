@@ -50,7 +50,7 @@ struct instillinger: View {
                  }*/
             Section("Oppgaver") {
                 ForEach($pvm.oppgaver) { oppgave in
-                    oppgaverRad(oppgave: oppgave)
+                    oppgaverRad(pvm: pvm, oppgave: oppgave)
                 }
                 .onDelete(perform: slettOppgaveFraListe)
                 Button {
@@ -140,14 +140,19 @@ struct instillinger: View {
 
 struct oppgaverRad: View {
     @Dependency(\.defaultDatabase) var database
+    var pvm: PrøveViewModel
     @Binding var oppgave: Oppgaver
-
     
     var body: some View {
         HStack {
             TextField("Oppgavenavn", text: $oppgave.navn)
             Spacer()
             NumericTextField("Makspoeng", number: $oppgave.maksPoeng, isDecimalAllowed: true)
+            Picker("Prøvedel", selection: $oppgave.provedelerId) {
+                ForEach(pvm.prøveDeler) { provedel in
+                    Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
+                }
+            }
         }
         .onChange(of: oppgave) {
             let oppgaveSomSkalLagres = oppgave
@@ -181,7 +186,6 @@ struct deltakerRad: View {
                     }
                 }
             }
-                
     }
 }
 
