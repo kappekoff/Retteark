@@ -86,7 +86,10 @@ struct ContentView: View {
                         .keyboardShortcut("p")
                     }
                     .buttonStyle(.borderedProminent)
-                    .fullScreenCover(item: $viserSheet, onDismiss: {viserSheet = nil}){ viserSheet in
+                    .fullScreenCover(item: $viserSheet, onDismiss: {
+                        viserSheet = nil
+                    })
+                    { viserSheet in
                         switch viserSheet{
                         case .valgtKategorier:
                             kategoriView(viserSheet: $viserSheet, pvm: $pvm)

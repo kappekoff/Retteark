@@ -80,12 +80,12 @@ struct klasseVisning: View {
                                     Image(systemName: "trash")
                                 }
                                 .tint(.red)
-                                Button {
+                                /*Button {
                                     visKlassevisningSheet = .redigerPrøve
                                 } label: {
                                     Image(systemName: "square.and.pencil")
                                 }
-                                .tint(.yellow)
+                                .tint(.yellow)*/
                             }
                     }
                     .onDelete(perform: funksjonSomIkkeSletterNoe)

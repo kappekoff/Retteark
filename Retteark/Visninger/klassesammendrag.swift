@@ -116,9 +116,11 @@ struct Stolpediagram: View {
         
         for deltaker in pvm.deltakere {
             for j in 0..<karakterer.count {
-                let karakter =  karakterView(deltaker: deltaker, pvm: pvm, indeks: 0, låstKarakter: Binding.constant(deltaker.låstKarakter)).eksporterKarakter()
-                if(karakter.first.map(String.init) ?? "" == karakterer[j].type){
-                    karakterer[j].count += 1
+                let karakter =  karakterView(deltaker: deltaker, pvm: pvm, indeks: 0, låstKarakter: Binding.constant(deltaker.låstKarakter)).finnKarakter()
+                if let karakter = karakter {
+                    if(String(Int(round(karakter))) == karakterer[j].type){
+                        karakterer[j].count += 1
+                    }
                 }
             }
         }
@@ -141,19 +143,15 @@ struct kategoriSammendrag: View {
     let kategoriKolonner = [
         GridItem(.fixed(150)), GridItem(.fixed(150)), GridItem(.fixed(150))]
     let farger: [Color] = [Color.teal, Color.red, Color.green, Color.indigo, Color.brown, Color.mint, Color.orange, Color.pink, Color.purple, Color.yellow, Color.gray, Color.cyan]
-    @State var fargeNummer = 0
     
     var body: some View {
         LazyVGrid(columns: kategoriKolonner, spacing: 30) {
-            ForEach(pvm.kategorier) { kategori in
+            ForEach(Array(pvm.kategorier.enumerated()), id: \.element.id) { index, kategori in
                 if(maxPoengKategori(kategori: kategori) > 0) {
                     VStack {
                         Text(kategori.navn)
-                        kakediagram(desimaltall: Double(deltakerPoengKategori(kategori: kategori)/maxPoengKategori(kategori: kategori)), farge:farger[fargeNummer % farger.count])
+                        kakediagram(desimaltall: Double(deltakerPoengKategori(kategori: kategori)/maxPoengKategori(kategori: kategori)), farge:farger[index % farger.count])
                             .frame(width: 150, height: 150, alignment: .center)
-                            .onAppear {
-                                fargeNummer += 1
-                            }
                         Text(String(round(deltakerPoengKategori(kategori: kategori)*100)/100) + "/" + String(maxPoengKategori(kategori: kategori)))
                     }
                 }
@@ -162,19 +160,15 @@ struct kategoriSammendrag: View {
     }
     
     func deltakerPoengKategori(kategori: Kategorier) -> Double {
-        let formatter: NumberFormatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.decimalSeparator = "."
-        formatter.groupingSeparator = ""
         var totalSum: Double = 0
         var antallDeltakere: Double  = 0
         for deltaker in pvm.deltakere {
             var deltakerSum: Double = 0
             if deltakerHarLevert(deltaker: deltaker){
-                for oppgave in pvm.oppgaver {
+                for oppgave in pvm.alleOppgaver {
                     if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})){
-                        let poengSomString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng ?? ""
-                        if let poengSomTall = formatter.number(from: poengSomString) {
+                        let poengSomString = (pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng)!
+                        if let poengSomTall = NumberFormatter.formatter.number(from: poengSomString) {
                             deltakerSum += poengSomTall.doubleValue
                         }
                     }
@@ -187,13 +181,9 @@ struct kategoriSammendrag: View {
     }
     
     func deltakerHarLevert(deltaker: Deltakere) -> Bool {
-        let formatter: NumberFormatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.decimalSeparator = "."
-        formatter.groupingSeparator = ""
-        for poeng in pvm.poenger.values {
+        for poeng in pvm.allePoenger.values {
             if(poeng.deltakerId == deltaker.id) {
-                if (formatter.number(from: poeng.poeng) != nil)  {
+                if (NumberFormatter.formatter.number(from: poeng.poeng) != nil)  {
                     return true
                 }
             }

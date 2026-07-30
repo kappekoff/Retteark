@@ -16,13 +16,14 @@
 		94CC300528953FD600A193F4 /* PoengView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94CC300428953FD600A193F4 /* PoengView.swift */; };
 		94CC3007289B046800A193F4 /* NumericTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94CC3006289B046800A193F4 /* NumericTextField.swift */; };
 		94CC3009289D951D00A193F4 /* sumCelle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94CC3008289D951D00A193F4 /* sumCelle.swift */; };
-		94DF82DF2878BB540054D5B8 /* RettearkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82DE2878BB540054D5B8 /* RettearkApp.swift */; };
 		94DF82E12878BB540054D5B8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82E02878BB540054D5B8 /* ContentView.swift */; };
 		94DF82E32878BB560054D5B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 94DF82E22878BB560054D5B8 /* Assets.xcassets */; };
 		94DF82E62878BB560054D5B8 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 94DF82E52878BB560054D5B8 /* Preview Assets.xcassets */; };
 		94DF82F02878BB570054D5B8 /* RettearkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82EF2878BB570054D5B8 /* RettearkTests.swift */; };
 		94DF82FA2878BB570054D5B8 /* RettearkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82F92878BB570054D5B8 /* RettearkUITests.swift */; };
 		94DF82FC2878BB570054D5B8 /* RettearkUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DF82FB2878BB570054D5B8 /* RettearkUITestsLaunchTests.swift */; };
+		94F114CA3018D1F200D302C7 /* numberformatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F114C93018D1ED00D302C7 /* numberformatter.swift */; };
+		94F114D0301A8C0E00D302C7 /* RettearkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F114CF301A8C0E00D302C7 /* RettearkApp.swift */; };
 		94FDCC042BCEBB6E00D4013B /* pdf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FDCC032BCEBB6E00D4013B /* pdf.swift */; };
 		DE05744F28C1F67E001D487B /* elevKategoriVisning.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE05744E28C1F67E001D487B /* elevKategoriVisning.swift */; };
 		DE05745128C6073B001D487B /* VisElevTilbakemleding.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE05745028C6073B001D487B /* VisElevTilbakemleding.swift */; };
@@ -77,7 +78,6 @@
 		94CC3006289B046800A193F4 /* NumericTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumericTextField.swift; sourceTree = "<group>"; };
 		94CC3008289D951D00A193F4 /* sumCelle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = sumCelle.swift; sourceTree = "<group>"; };
 		94DF82DB2878BB540054D5B8 /* Retteark.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Retteark.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		94DF82DE2878BB540054D5B8 /* RettearkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RettearkApp.swift; sourceTree = "<group>"; };
 		94DF82E02878BB540054D5B8 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		94DF82E22878BB560054D5B8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		94DF82E52878BB560054D5B8 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -86,6 +86,8 @@
 		94DF82F52878BB570054D5B8 /* RettearkUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RettearkUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		94DF82F92878BB570054D5B8 /* RettearkUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RettearkUITests.swift; sourceTree = "<group>"; };
 		94DF82FB2878BB570054D5B8 /* RettearkUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RettearkUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		94F114C93018D1ED00D302C7 /* numberformatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = numberformatter.swift; sourceTree = "<group>"; };
+		94F114CF301A8C0E00D302C7 /* RettearkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RettearkApp.swift; sourceTree = "<group>"; };
 		94FDCC032BCEBB6E00D4013B /* pdf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = pdf.swift; sourceTree = "<group>"; };
 		DE05744E28C1F67E001D487B /* elevKategoriVisning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = elevKategoriVisning.swift; sourceTree = "<group>"; };
 		DE05745028C6073B001D487B /* VisElevTilbakemleding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisElevTilbakemleding.swift; sourceTree = "<group>"; };
@@ -165,7 +167,7 @@
 			isa = PBXGroup;
 			children = (
 				948D050C290DAFFD00359FD8 /* Retteark.entitlements */,
-				94DF82DE2878BB540054D5B8 /* RettearkApp.swift */,
+				94F114CF301A8C0E00D302C7 /* RettearkApp.swift */,
 				94DF82E22878BB560054D5B8 /* Assets.xcassets */,
 				94DF82E42878BB560054D5B8 /* Preview Content */,
 			);
@@ -247,6 +249,7 @@
 				DE85159B28DC9AAB0048913A /* finnEleverFraVisma.swift */,
 				DE118C7D292F6CF200351BC4 /* collection_extension.swift */,
 				949429E4293D243C00543B19 /* bakgrunsfarger.swift */,
+				94F114C93018D1ED00D302C7 /* numberformatter.swift */,
 			);
 			path = "Utvidelser og funksjoner";
 			sourceTree = "<group>";
@@ -387,6 +390,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				94F114CA3018D1F200D302C7 /* numberformatter.swift in Sources */,
 				DE05745128C6073B001D487B /* VisElevTilbakemleding.swift in Sources */,
 				DE87C38E28BF65D900E880A9 /* kakediagram.swift in Sources */,
 				DE993B2E291BC43D004889EC /* Fokus.swift in Sources */,
@@ -413,13 +417,13 @@
 				94CC3007289B046800A193F4 /* NumericTextField.swift in Sources */,
 				949429E5293D243C00543B19 /* bakgrunsfarger.swift in Sources */,
 				DE425E1028E19969009CAB3E /* textInputField.swift in Sources */,
-				94DF82DF2878BB540054D5B8 /* RettearkApp.swift in Sources */,
 				DEB6BBD428B39336008BBD31 /* kategoriView.swift in Sources */,
 				DE118C7E292F6CF200351BC4 /* collection_extension.swift in Sources */,
 				DE0B672529B0E78B00DB8662 /* redigerPrøve.swift in Sources */,
 				94FDCC042BCEBB6E00D4013B /* pdf.swift in Sources */,
 				DEB6BBD228B37B66008BBD31 /* poengTabellView.swift in Sources */,
 				DE85159A28DB2AAA0048913A /* leggTilNyKlasseVisning.swift in Sources */,
+				94F114D0301A8C0E00D302C7 /* RettearkApp.swift in Sources */,
 				DEECF8B929364525007B59FF /* Karaktergrense.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

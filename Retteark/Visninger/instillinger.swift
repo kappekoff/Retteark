@@ -30,24 +30,20 @@ struct instillinger: View {
                     Image(systemName: "plus.circle").foregroundColor(.green)
                 }
             }
-                /*Section("Tilbakemeldinger") {
-                 ForEach($prøve.tilbakemeldinger, id: \.self){ tilbakemelding in
-                 HStack {
-                 TextField("Tilbakemelding", text: tilbakemelding.tekst)
-                 NumericTextField("Grense", number: tilbakemelding.nedreGrense, isDecimalAllowed: false).frame(width: 25, alignment: .trailing)
-                 Text("%")
-                 }
-                 }
-                 }
-                 Section("Karaktergrenser") {
-                 ForEach($prøve.karaktergrenser, id: \.id){ karaktergrense in
-                 HStack {
-                 TextField("Karaktergrense", text: karaktergrense.karakter)
-                 NumericTextField("Grense", number: karaktergrense.grense, isDecimalAllowed: false).frame(width: 25, alignment: .trailing)
-                 Text("%")
-                 }
-                 }
-                 }*/
+            Section("Prøvedeler"){
+                ForEach($pvm.prøveDeler) { del in
+                    prøvedelRad(del: del)
+                }
+                .onDelete(perform: slettDelFraListe)
+                Button {
+                    Task {
+                        await leggTilDel()
+                    }
+                }
+                label: {
+                    Image(systemName: "plus.circle").foregroundColor(.green)
+                }
+            }
             Section("Oppgaver") {
                 ForEach($pvm.oppgaver) { oppgave in
                     oppgaverRad(pvm: pvm, oppgave: oppgave)
@@ -101,6 +97,18 @@ struct instillinger: View {
         pvm.kategorier.append(nyKategori)
     }
     
+    func leggTilDel() async {
+        let nyPrøveDel = Proverdeler(id: UUID().uuidString, navn: "", proveId: pvm.prøve?.id ?? "")
+        Task {
+            await withErrorReporting {
+                try await database.write { db in
+                    try Proverdeler.insert{nyPrøveDel}.execute(db)
+                }
+            }
+        }
+        pvm.prøveDeler.append(nyPrøveDel)
+    }
+    
     func leggTilOppgave() async {
         let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", provedelerId: pvm.prøve?.id ?? "", maksPoeng: 2)
         Task {
@@ -116,7 +124,7 @@ struct instillinger: View {
                         try  Poenger.insert{midlertidigPoeng}.execute(db)
                     }
                 }
-                pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: nyOppgave.id)]
+                pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: nyOppgave.id)] = midlertidigPoeng
             }
         }
         pvm.oppgaver.append(nyOppgave)
@@ -134,6 +142,40 @@ struct instillinger: View {
                 }
             }
         }
+        pvm.oppgaver.remove(atOffsets: offsets)
+    }
+    
+    func slettDelFraListe(at offsets: IndexSet){
+        if let delSomSkalSlettes = offsets.map({ pvm.prøveDeler[$0]}).first {
+                Task {
+                    await withErrorReporting {
+                        try await database.write { db in
+                            try  Proverdeler.delete(delSomSkalSlettes).execute(db)
+                        }
+                    }
+                }
+            pvm.prøveDeler.remove(atOffsets: offsets)
+        }
+    }
+}
+
+struct prøvedelRad: View {
+    @Dependency(\.defaultDatabase) var database
+    @Binding var del: Proverdeler
+        
+    var body: some View {
+        TextField("Prøvedelnavn", text: $del.navn)
+            .onChange(of: del) {
+                let midlettidigDel = del
+                Task {
+                    await withErrorReporting {
+                        try await database.write { db in
+                            try Proverdeler.update(midlettidigDel)
+                                .execute(db)
+                        }
+                    }
+                }
+            }
     }
 }
 

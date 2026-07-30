@@ -27,16 +27,14 @@ public struct NumericTextField: View {
     @Binding private var number: Double?
     @State private var string: String
     private let isDecimalAllowed: Bool
-    private let formatter: NumberFormatter = NumberFormatter()
 
     private let title: String
     private let onEditingChanged: (Bool) -> Void
     private let onCommit: () -> Void
 
     public init(_ titleKey: String, number: Binding<Double?>, isDecimalAllowed: Bool, onEditingChanged: @escaping (Bool) -> Void = { _ in }, onCommit: @escaping () -> Void = {}) {
-        formatter.numberStyle = .decimal
         _number = number
-        if let number = number.wrappedValue, let string = formatter.string(from: number as NSNumber) {
+        if let number = number.wrappedValue, let string = NumberFormatter.formatter.string(from: number as NSNumber) {
             _string = State(initialValue: string)
         } else {
             _string = State(initialValue: "")
@@ -52,6 +50,17 @@ public struct NumericTextField: View {
             .onChange(of: string) {
                 numberChanged(newValue: string)
             }
+            .onChange(of: number) { _, nyVerdi in
+                let formatertString: String
+                if let nyVerdi, let formatert = NumberFormatter.formatter.string(from: nyVerdi as NSNumber) {
+                    formatertString = formatert
+                } else {
+                    formatertString = ""
+                }
+                if formatertString != string {
+                    string = formatertString
+                }
+            }
         
     }
     private func numberChanged(newValue: String) {
@@ -59,7 +68,7 @@ public struct NumericTextField: View {
         if newValue != numeric {
             string = numeric
         }
-        number = formatter.number(from: string) as? Double
+        number = NumberFormatter.formatter.number(from: string) as? Double
         
     }
 }

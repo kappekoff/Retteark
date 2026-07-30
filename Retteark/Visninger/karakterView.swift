@@ -19,7 +19,7 @@ struct karakterView: View {
     @Binding var låstKarakter: Bool
 
     var karakter: String {
-        finnKarakter()
+        eksporterKarakter()
     }
     
     @State var låstkarakter = ""
@@ -30,7 +30,7 @@ struct karakterView: View {
     var body: some View {
         Group {
             if (lagerPDF) {
-                Text(deltaker.låstKarakter ? deltaker.karakter : finnKarakter())
+                Text(eksporterKarakter())
                     .font(.title3)
                     .fontWeight(.bold)
                     .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
@@ -45,24 +45,18 @@ struct karakterView: View {
                         .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
                         .background(indeks % 2 == 1  ? Color.background:.orange)
                         .multilineTextAlignment(.center)
-                        .onChange(of: låstkarakter) { _, newValue in
-                            withErrorReporting {
-                                try database.write { db in
-                                    if(deltaker.låstKarakter) {
-                                        var midlertidigDeltaker = deltaker
-                                        midlertidigDeltaker.låstKarakter = true
-                                        midlertidigDeltaker.karakter = newValue
-                                        try Deltakere.update(midlertidigDeltaker)
-                                            .execute(db)
-                                    }
+                        .onChange(of: låstkarakter) { _, nyVerdi in
+                            Task {
+                                await pvm.oppdaterKarakterForDeltaker(nyVerdi: nyVerdi, deltaker: deltaker)
+                                if let i = pvm.deltakere.firstIndex(where: {$0.id == deltaker.id}) {
+                                    pvm.deltakere[i].låstKarakter = true
+                                    pvm.deltakere[i].karakter = nyVerdi
                                 }
                             }
                         }
                         .onAppear {
                             låstkarakter = deltaker.karakter
                         }
-
-                    
                 }
                 else {
                     Text(karakter)
@@ -79,7 +73,7 @@ struct karakterView: View {
     
     func sumAvPoeng() -> Double  {
         var tallsum: Double = 0
-        for oppgave in pvm.oppgaver {
+        for oppgave in pvm.alleOppgaver {
             let poeng =  hentPoengForOppgave(oppgaveId: oppgave.id)
             if let poeng = poeng {
                 tallsum += poeng
@@ -89,29 +83,25 @@ struct karakterView: View {
     }
     
     func hentPoengForOppgave(oppgaveId: Oppgaver.ID) -> Double? {
-        let formatter: NumberFormatter  = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.decimalSeparator = "."
-        formatter.groupingSeparator = ""
-        let poeng = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng
+        let poeng = pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng
         if let poeng = poeng {
-            if let poengVerdi = formatter.number(from: poeng)?.doubleValue {
+            if let poengVerdi = NumberFormatter.formatter.number(from: poeng)?.doubleValue {
                 return poengVerdi
             }
         }
         return nil
     }
     
-    func finnKarakter() -> String {
-        let maxPoeng = pvm.oppgaver.map({$0.maksPoeng ?? 0}).reduce(0, +)
+    func finnKarakter() -> Double? {
+        let maxPoeng = pvm.alleOppgaver.map({$0.maksPoeng ?? 0}).reduce(0, +)
         let sumPoeng = sumAvPoeng()
         let fått_til = sumPoeng/maxPoeng
         
         if (fått_til > 1 || fått_til < 0) {
-            return "?"
+            return nil
         }
         let karakter = -153.1769717724*pow(fått_til, 6) + 501.1992257331*pow(fått_til,5) - 611.1185796626*pow(fått_til,4) + 338.014298882*pow(fått_til,3) - 78.7918096649*pow(fått_til,2) + 8.8738364848*fått_til + 1
-        return String((karakter*10).rounded()/10)
+        return round(karakter*10)/10
     }
     
     func eksporterKarakter() -> String {
@@ -119,7 +109,13 @@ struct karakterView: View {
             return deltaker.karakter
         }
         else {
-            return finnKarakter()
+            let karakterTall = finnKarakter()
+            if let karakterTall = karakterTall {
+                return String(karakterTall)
+            }
+            else {
+                return "?"
+            }
         }
     }
 

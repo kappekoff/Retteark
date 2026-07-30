@@ -37,17 +37,13 @@ struct sumCelle: View {
         for oppgave in pvm.oppgaver {
             tallsum += hentPoengForOppgave(oppgaveId: oppgave.id) ?? 0
         }
-        return String(tallsum)
+        return String(round(tallsum*10)/10)
     }
     
     func hentPoengForOppgave(oppgaveId: Oppgaver.ID) -> Double? {
-        let formatter: NumberFormatter  = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.decimalSeparator = "."
-        formatter.groupingSeparator = ""
         let poeng = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng
         if let poeng = poeng {
-            if let poengVerdi = formatter.number(from: poeng)?.doubleValue {
+            if let poengVerdi = NumberFormatter.formatter.number(from: poeng)?.doubleValue {
                 return poengVerdi
             }
         }

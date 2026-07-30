@@ -77,25 +77,60 @@ struct hovedinnhold: View {
     let farger: [Color] = [Color.teal, Color.red, Color.green, Color.indigo, Color.brown, Color.mint, Color.orange, Color.pink, Color.purple, Color.yellow, Color.gray, Color.cyan]
     
     var body: some View {
-        VStack(alignment: .listRowSeparatorLeading){
-            LazyVGrid(columns: poengKolonner, alignment: .leading, spacing: 15) {
-                ForEach(pvm.oppgaver) { oppgave in
+        VStack(alignment: .leading){
+            Text("Oppgaver").font(.title2).bold()
+            ForEach(pvm.prøveDeler) {del in
+                if (pvm.prøveDeler.count > 1) {
+                    Text(del.navn).font(.headline)
+                }
+                LazyVGrid(columns: poengKolonner, alignment: .leading, spacing: 10) {
+                    ForEach(pvm.alleOppgaver.filter({$0.provedelerId == del.id})) { oppgave in
+                        VStack(spacing: 0) {
+                            Text(oppgave.navn)
+                                .frame(width: 60, height: 20, alignment: .center)
+                                .background(.green)
+                                .border(.primary)
+                                .fontWeight(.bold)
+                            Text(String(oppgave.maksPoeng ?? -1))
+                                .frame(width: 60, height: 20, alignment: .center)
+                                .border(.primary)
+                                .background(.orange)
+                            Text(poengSomString(oppgaveId: oppgave.id))
+                                .frame(width: 60, height: 20, alignment: .center)
+                                .border(.primary)
+                        }
+                    }
                     VStack(spacing: 0) {
-                        Text(oppgave.navn)
-                            .frame(width: 50, height: 20, alignment: .center)
+                        Image(systemName: "sum")
+                            .frame(width: 60, height: 20, alignment: .center)
                             .background(.green)
                             .border(.primary)
                             .fontWeight(.bold)
-                        Text(String(oppgave.maksPoeng ?? -1))
-                            .frame(width: 50, height: 20, alignment: .center)
+                        Text(String(pvm.alleOppgaver.filter({$0.provedelerId == del.id}).map({$0.maksPoeng ?? 0}).reduce(0, +)))
+                            .frame(width: 60, height: 20, alignment: .center)
                             .border(.primary)
                             .background(.orange)
-                        Text(poengSomString(oppgaveId: oppgave.id))
-                            .frame(width: 50, height: 20, alignment: .center)
+                        Text(sumPoengForPrøvedel(del: del))
+                            .frame(width: 60, height: 20, alignment: .center)
+                            .border(.primary)
+                    }
+                    VStack(spacing: 0) {
+                        Image(systemName: "percent")
+                            .frame(width: 60, height: 20, alignment: .center)
+                            .background(.green)
+                            .border(.primary)
+                            .fontWeight(.bold)
+                        Text("100%")
+                            .frame(width: 60, height: 20, alignment: .center)
+                            .border(.primary)
+                            .background(.orange)
+                        Text(prosentPoengForPrøvedel(del: del))
+                            .frame(width: 60, height: 20, alignment: .center)
                             .border(.primary)
                     }
                 }
             }
+            Text("Temaer").font(.title2).bold().padding(.top, 15)
             LazyVGrid(columns: kategoriKolonner, spacing: 30) {
                 ForEach(Array(pvm.kategorier.filter({$0.proveId == pvm.prøve?.id ?? ""}).enumerated()), id: \.element.id) { kategoriIndex, kategori in
                     if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id})) {
@@ -151,10 +186,38 @@ struct hovedinnhold: View {
         .frame(maxWidth:500)
     }
     
+    func sumPoengForPrøvedel(del: Proverdeler) -> String {
+        var sum = 0.0
+        for  oppgave in pvm.alleOppgaver.filter({$0.provedelerId == del.id}){
+            let poeng = pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng
+            if let poeng = poeng {
+                if let poengVerdi = NumberFormatter.formatter.number(from: poeng)?.doubleValue {
+                    sum += poengVerdi
+                }
+            }
+        }
+        return String(round(sum*10)/10)
+    }
     
+    func prosentPoengForPrøvedel(del: Proverdeler) -> String {
+        var sumPoengAlleOppgaver = 0.0
+        for  oppgave in pvm.alleOppgaver.filter({$0.provedelerId == del.id}){
+            let poeng = pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng
+            if let poeng = poeng {
+                if let poengVerdi = NumberFormatter.formatter.number(from: poeng)?.doubleValue {
+                    sumPoengAlleOppgaver += poengVerdi
+                }
+            }
+        }
+        
+        let sumMakspoengAlleOppgaver = pvm.alleOppgaver.filter({$0.provedelerId == del.id}).map({$0.maksPoeng ?? 0}).reduce(0, +)
+        
+        return String(format: "%.0f %%", (sumPoengAlleOppgaver/sumMakspoengAlleOppgaver)*100)
+    }
+        
 
     func poengSomString(oppgaveId: Oppgaver.ID) -> String {
-        let poengString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng ?? "???"
+        let poengString = pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng ?? "???"
         return poengString
     }
     
@@ -171,21 +234,17 @@ struct hovedinnhold: View {
     }
         
     func kategoriDetakerPoeng(kategori: Kategorier) -> Double {
-        let formatter: NumberFormatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.decimalSeparator = "."
-        formatter.groupingSeparator = ""
         var sum: Double = 0
         for oppgave in pvm.oppgaver {
             if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
                 if let maksPoengString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng {
-                    if let maksPoeng = formatter.number(from: maksPoengString) as? Double {
+                    if let maksPoeng = NumberFormatter.formatter.number(from: maksPoengString) as? Double {
                         sum += maksPoeng
                     }
                 }
             }
         }
-        return sum
+        return round(sum*10)/10
     }
   
   func lagElevtilbakemelding() -> String {
