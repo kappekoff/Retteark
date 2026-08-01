@@ -13,53 +13,53 @@ struct poengTabellView: View {
     @Binding var pvm: PrøveViewModel
     
     @State var visElevTilbakemleding: VisElevTilbakemleding? = nil
-    @State var oppgaveIndeks: Int? = nil
-    @State var farge: Bool = false
     @State var fokus_posisjon: String = ""
     @FocusState var fokus: Fokus?
     
+    var navnBredde: CGFloat = 150
+    var oppgaveBredde: CGFloat = 75
+    var radHøyde: CGFloat = 50
+    @State private var horisontalOffset: CGFloat = 0
+
     
     var body: some View {
-        Grid(horizontalSpacing: 0, verticalSpacing: 0){
-            GridRow{
-                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                ForEach(pvm.oppgaver){oppgave in
-                    oppgaveNavnCelle(oppgave: oppgave)
-                }
-                Image(systemName: "sum")
-                Image(systemName: "graduationcap.fill")
-                Image(systemName: "lock.fill")
-            }
-            .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50).font(.title).fontWeight(.bold).border(.primary).background(.green).multilineTextAlignment(.center)
-            GridRow{
-                Image(systemName: "number")
-                ForEach($pvm.oppgaver){oppgave in
-                    maxPoengVisning(pvm: pvm, oppgave: oppgave)
-                        .onChange(of: oppgave.maksPoeng.wrappedValue) { gammelVerdi, nyVerdi in
-                            //må endre her seneere
-                            print("Endret maks poeng fra \(String(describing: gammelVerdi)) til \(String(describing: nyVerdi))")
-                        }
-                }
-                Text(String(pvm.oppgaver.map({$0.maksPoeng ?? 0}).reduce(0, +)))
-                Text("6")
-                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-            }
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: 50).font(.title).border(.primary).fontWeight(.bold).background(.gray)
-            
-            ForEach(Array(pvm.deltakere.enumerated()), id: \.element.id){ indeks, deltaker in
-                deltakerRadView(deltaker: deltaker, pvm: $pvm, fokus: $fokus, indeks: indeks, visElevTilbakemleding: $visElevTilbakemleding)
-                    .font(.title3).frame(minWidth: 0, maxWidth: 150, minHeight: 0, maxHeight: 50, alignment: .leading).border(.primary).background(indeks % 2 == 1 ? Color.background:.orange)
-            }
+        VStack(spacing: 0) {
+            topRader
+            //deltakerRader
+            //bunnRader
         }
+
         .onAppear() {
             if(pvm.poenger.count > 0) {
                 fokus_posisjon = pvm.poenger[PoengNøkkel(deltakerId: pvm.deltakere.first?.id ?? "", oppgaveId: pvm.oppgaver.first?.id ?? "")]?.id ?? ""
                 fokus = .poengFokus(id: fokus_posisjon)
             }
-
         }
     }
-    
+    private var topRader: some View {
+        HStack(spacing: 0) {
+            Color.clear
+                .frame(width: navnBredde, height: radHøyde)
+                .border(.primary).background(.green)
+            HStack(spacing: 0) {
+                ForEach(pvm.oppgaver) { oppgave in
+                    oppgaveNavnCelle(oppgave: oppgave)
+                        .frame(width: navnBredde, height: radHøyde)
+                        .border(.primary).background(.green)
+                }
+                .offset(x: -horisontalOffset)
+                .frame(width: nil, height: radHøyde)
+                .clipped()
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            HStack {
+                Image(systemName: "sum").frame(width: oppgaveBredde, height: radHøyde)
+                Image(systemName: "graduationcap.fill").frame(width: oppgaveBredde, height: radHøyde)
+                Image(systemName: "lock.fill").frame(width: oppgaveBredde, height: radHøyde)
+            }
+            .border(.primary).background(.green)
+        }
+    }
 }
 
 struct oppgaveNavnCelle: View {
@@ -68,6 +68,7 @@ struct oppgaveNavnCelle: View {
     
     var body : some View {
         TextField("Oppgave navn", text: $oppgaveNavn)
+            .frame(alignment: .center)
             .onAppear {
                 oppgaveNavn = oppgave.navn
             }
