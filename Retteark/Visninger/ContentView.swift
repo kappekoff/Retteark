@@ -106,19 +106,17 @@ struct ContentView: View {
                         }
                     }
                     if(pvm.lastetPrøveID == valgtPrøveID) {
-                        ScrollView(.horizontal) {
-                            poengTabellView(pvm: $pvm)
-                                .padding([.bottom, .leading, .trailing])
-                                .task(id: pvm.prøveDeler.map(\.id)) {
-                                    if(valgtProverdel == nil || !pvm.prøveDeler.contains(where: {$0.id == valgtProverdel})) {
-                                        valgtProverdel = pvm.prøveDeler.first?.id
-                                    }
+                        poengTabellView(pvm: $pvm)
+                            .padding([.bottom, .leading, .trailing])
+                            .task(id: pvm.prøveDeler.map(\.id)) {
+                                if(valgtProverdel == nil || !pvm.prøveDeler.contains(where: {$0.id == valgtProverdel})) {
+                                    valgtProverdel = pvm.prøveDeler.first?.id
                                 }
-                                .task(id: valgtProverdel) {
-                                    guard let valgtProverdel = valgtProverdel else {return}
-                                    await pvm.oppdaterValgtPrøvedel(valgtPrøvedel: valgtProverdel)
-                                }
-                        }
+                            }
+                            .task(id: valgtProverdel) {
+                                guard let valgtProverdel = valgtProverdel else {return}
+                                await pvm.oppdaterValgtPrøvedel(valgtPrøvedel: valgtProverdel)
+                            }
                     }
                     else {
                         ProgressView()

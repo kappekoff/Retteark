@@ -20,15 +20,40 @@ struct poengTabellView: View {
     var oppgaveBredde: CGFloat = 75
     var radHøyde: CGFloat = 50
     @State private var horisontalOffset: CGFloat = 0
+    @State var poegnOmrådeBredde: CGFloat = 0
+    private var oppsummeringsBredde: CGFloat {
+        oppgaveBredde*3
+    }
 
     
     var body: some View {
-        VStack(spacing: 0) {
-            topRader
-            //deltakerRader
-            //bunnRader
+        GeometryReader { geometri in
+            VStack(spacing: 0) {
+                oppgaveNavnRad
+                maksPoengRad
+                hovedTabell
+            }
+            .onAppear {
+                poegnOmrådeBredde = geometri.size.width - navnBredde - oppsummeringsBredde
+            }
+            .onChange(of: geometri.size.width) { _, nyBredde in
+                poegnOmrådeBredde = nyBredde - navnBredde - oppsummeringsBredde
+            }
         }
-
+        .fullScreenCover(item: $visElevTilbakemleding, onDismiss: { visElevTilbakemleding = nil }) { visElevTilbakemleding in
+            switch visElevTilbakemleding{
+            case .valgtElev(let valgtDeltaker):
+                if pvm.prøve != nil {
+                    elevTilbakemeldingVisning(visElevTilbakemleding: $visElevTilbakemleding, lagerPDF: false, deltaker: valgtDeltaker, pvm: $pvm)
+                }
+                else {
+                    Text("Fant ikke prøve")
+                }
+                
+            default:
+                Text("Du skal aldri komme hit")
+            }
+        }
         .onAppear() {
             if(pvm.poenger.count > 0) {
                 fokus_posisjon = pvm.poenger[PoengNøkkel(deltakerId: pvm.deltakere.first?.id ?? "", oppgaveId: pvm.oppgaver.first?.id ?? "")]?.id ?? ""
@@ -36,7 +61,106 @@ struct poengTabellView: View {
             }
         }
     }
-    private var topRader: some View {
+    
+    private var navneKolonne: some View {
+        LazyVStack(spacing: 0){
+            ForEach(Array(pvm.deltakere.enumerated()), id: \.element.id) { indeks, deltaker in
+                Button(action: {
+                    visElevTilbakemleding = .valgtElev(deltaker:  deltaker)
+                }, label: {
+                    Text(deltaker.navn)
+                })
+                .buttonStyle(.plain)
+                .font(.title3)
+                .frame(width: navnBredde, height: radHøyde, alignment: .leading)
+                .border(.primary)
+                .background(indeks % 2 == 1 ? Color.background : .orange)                    }
+        }
+        .frame(width: navnBredde, alignment: .leading)
+    }
+    
+    private var poengOmråde: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(pvm.deltakere.enumerated()), id: \.element.id) { deltakerIndeks, deltaker in
+                    HStack(spacing: 0) {
+                        ForEach(Array(pvm.oppgaver.enumerated()), id: \.element.id) { oppgaveIndeks, oppgave in
+                            PoengView(deltaker: deltaker, oppgave: oppgave, pvm: $pvm)
+                                .frame(width: oppgaveBredde, height: radHøyde)
+                                .border(.primary)
+                                .onSubmit {
+                                    let poeng = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng ?? "fant ikke poeng"
+                                    if(poeng == "" ) {
+                                        pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng = oppgave.maksPoeng != nil ? String(oppgave.maksPoeng!) : "??"
+                                    }
+                                    let nesteOppgave = oppgaveIndeks >= (pvm.oppgaver.count-1) ? pvm.oppgaver[0] : pvm.oppgaver[oppgaveIndeks + 1]
+                                    fokus = .poengFokus(id: pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: nesteOppgave.id)]?.id ?? "")
+                                }
+                        }
+                    }
+                    .background(deltakerIndeks % 2 == 1 ? Color.background : .orange)
+                }
+            }
+        }
+        .contentMargins(.zero, for: .scrollContent)
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.contentOffset.x
+        } action: { _, nyVerdi in
+            horisontalOffset = nyVerdi
+        }
+        .frame(width: poegnOmrådeBredde)
+        .clipped()
+    }
+    
+    private var oppsummeringsOmråde: some View {
+        LazyVStack(spacing: 0){
+            ForEach(Array(pvm.deltakere.enumerated()), id: \.element.id) { indeks, deltaker in
+                HStack(spacing: 0) {
+                    sumCelle(pvm: pvm, deltaker: deltaker, indeks: indeks)
+                    karakterCeller(deltaker: deltaker, pvm: $pvm, indeks: indeks)
+                }
+                .frame(height: radHøyde)
+                .border(.primary)
+                .background(indeks % 2 == 1 ? Color.background : .orange)
+            }
+        }
+    }
+    private var hovedTabell: some View {
+        ScrollView(.vertical){
+            HStack(alignment: .top, spacing: 0) {
+                navneKolonne
+                poengOmråde
+                oppsummeringsOmråde
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(.yellow)
+    }
+    
+    private var maksPoengRad: some View {
+        HStack(spacing: 0) {
+            Image(systemName: "number")
+                .frame(width: navnBredde, height: radHøyde)
+                .border(.primary).background(.gray)
+            HStack(spacing: 0) {
+                ForEach($pvm.oppgaver) { oppgave in
+                    maxPoengVisning(pvm: pvm, oppgave: oppgave)
+                        .frame(width: oppgaveBredde, height: radHøyde)
+                        .border(.primary).background(.gray)
+                }
+            }
+            .offset(x: -horisontalOffset)
+            .frame(width: poegnOmrådeBredde, alignment: .leading)
+            .clipped()
+            HStack(spacing: 0) {
+                Text(String(pvm.oppgaver.map { $0.maksPoeng ?? 0 }.reduce(0, +))).frame(width: oppgaveBredde, height: radHøyde)
+                Text("6").frame(width: oppgaveBredde, height: radHøyde)
+                Color.clear.frame(width: oppgaveBredde, height: radHøyde)
+            }
+            .border(.primary).background(.gray)
+        }
+    }
+    private var oppgaveNavnRad: some View {
         HStack(spacing: 0) {
             Color.clear
                 .frame(width: navnBredde, height: radHøyde)
@@ -44,21 +168,21 @@ struct poengTabellView: View {
             HStack(spacing: 0) {
                 ForEach(pvm.oppgaver) { oppgave in
                     oppgaveNavnCelle(oppgave: oppgave)
-                        .frame(width: navnBredde, height: radHøyde)
+                        .frame(width: oppgaveBredde, height: radHøyde)
                         .border(.primary).background(.green)
                 }
-                .offset(x: -horisontalOffset)
-                .frame(width: nil, height: radHøyde)
-                .clipped()
-                .frame(maxWidth: .infinity, alignment: .center)
             }
-            HStack {
-                Image(systemName: "sum").frame(width: oppgaveBredde, height: radHøyde)
-                Image(systemName: "graduationcap.fill").frame(width: oppgaveBredde, height: radHøyde)
-                Image(systemName: "lock.fill").frame(width: oppgaveBredde, height: radHøyde)
+            .offset(x: -horisontalOffset)
+            .frame(width: poegnOmrådeBredde, alignment: .leading)
+            .clipped()
+            HStack(spacing: 0) {
+                Image(systemName: "sum").frame(width: oppgaveBredde, height: radHøyde).bold()
+                Image(systemName: "graduationcap.fill").frame(width: oppgaveBredde, height: radHøyde).bold()
+                Image(systemName: "lock.fill").frame(width: oppgaveBredde, height: radHøyde).bold()
             }
             .border(.primary).background(.green)
         }
+        .background(.cyan)
     }
 }
 
@@ -69,6 +193,8 @@ struct oppgaveNavnCelle: View {
     var body : some View {
         TextField("Oppgave navn", text: $oppgaveNavn)
             .frame(alignment: .center)
+            .multilineTextAlignment(.center)
+            .bold()
             .onAppear {
                 oppgaveNavn = oppgave.navn
             }
@@ -84,7 +210,6 @@ struct karakterCeller: View {
     
     @State var låstKarakter: Bool = true
 
-    
     var body: some View {
         karakterView(deltaker: deltaker,pvm: pvm, indeks: indeks,låstKarakter: $låstKarakter)
             .border(.black)
@@ -93,5 +218,4 @@ struct karakterCeller: View {
 }
     
             
-
 
