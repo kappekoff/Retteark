@@ -12,6 +12,9 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Retteark
 
 @main
 struct RettearkApp: App {
+    @StateObject var valg = Valg()
+    @State var klasser: [Klasser] = []
+    @State var prøver: [Prover] = []
     init() {
         prepareDependencies {
             $0.defaultDatabase = appDatabase()
@@ -19,8 +22,32 @@ struct RettearkApp: App {
     }
     var body: some Scene {
         WindowGroup {
-            klasseVisning()
+            klasseVisning(klasser: $klasser, prøver: $prøver)
         }
+        .environmentObject(valg)
+        
+        WindowGroup("Legg til ny klasse", id: "nyKlasse") {
+            leggTilNyKlasseVisning(klasser: $klasser)
+        }
+        .environmentObject(valg)
+        
+        WindowGroup("Rediger klasse", id: "redigerKlasse") {
+
+            if let valgtKlasseID = valg.valgtKlasseID {
+                redigerKlasse(valgtKlasseID: valgtKlasseID, klasser: $klasser)
+                    .onAppear {
+                        print("wondowgrpo \(valg.valgtKlasseID)")
+                    }
+            }
+        }
+        .environmentObject(valg)
+        
+        WindowGroup("Legg til Prøve", id:"leggTilPrøve") {
+            if let valgtKlasseID = valg.valgtKlasseID {
+                leggTilNyPr_veVisning(klasseID: valgtKlasseID, prøver: $prøver)
+            }
+        }
+        .environmentObject(valg)
     }
     
     func appDatabase() -> any DatabaseWriter {

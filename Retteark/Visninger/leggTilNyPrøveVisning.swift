@@ -10,8 +10,8 @@ import SQLiteData
 
 struct leggTilNyPr_veVisning: View {
     @Dependency(\.defaultDatabase) var database
+    @Environment(\.dismissWindow) private var dismissWindow
     var klasseID: String
-    @Binding var visKlassevisningSheet: VisKlassevisningSheet?
     @Binding var prøver: [Prover]
     @State var prøveNavn: String = ""
     @State var oppgaver: [Oppgaver] = [];
@@ -25,71 +25,74 @@ struct leggTilNyPr_veVisning: View {
     
     var body: some View {
         NavigationStack {
-            Text("Legg til ny prøve").font(.largeTitle)
-            Section("Om prøven"){
-                TextInputField(title: "Prøvenavn", text: $prøveNavn)
-                Toggle("Vis karakter til elever", isOn: $visEleverKarakter)
-            }
-            Section("Prøvedeler") {
-                List() {
-                    ForEach($prøveDeler) { del in                            TextField("Navn på prøvedel", text: del.navn)
-                    }
-                    .onDelete(perform: slettOppgaveFraListe)
-                    Button {
-                        prøveDeler.append(Proverdeler(id: UUID().uuidString, navn: "", proveId: proveid))
-                    } label: {
-                        Image(systemName: "plus.circle").foregroundColor(.green)
-                    }
+            VStack(alignment: .leading, spacing: 12) {
+                Section("Om prøven"){
+                    TextInputField(title: "Prøvenavn", text: $prøveNavn)
+                    Toggle("Vis karakter til elever", isOn: $visEleverKarakter)
                 }
-                .onAppear {
-                    prøveDeler.append(Proverdeler(id: UUID().uuidString, navn: "Del 1", proveId: proveid))
-                }
-            }
-            Section("Oppgaver") {
-                HStack {
-                    TextField("Oppgavenavn: 1-15, 1.a-d", text: $nyeOppgaver)
-                        .onSubmit {
-                            leggTilNyeOppgaver(prøvedelerId: prøveDeler.first?.id ?? "")
-                        }
-                    NumericTextField("Makspoeng", number: $maksPoeng, isDecimalAllowed: true)
-                    Picker("Prøvedel", selection: $valgtProvedelerID) {
-                        ForEach(prøveDeler) { provedel in
-                            Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
-                        }
-                    }
-                    Button("Legg til") {
-                        leggTilNyeOppgaver(prøvedelerId: valgtProvedelerID)
-                    }
-                }
-                List() {
-                    ForEach($oppgaver) { oppgave in
-                        HStack {
-                            TextField("Oppgavenavn", text: oppgave.navn)
-                            Spacer()
-                            NumericTextField("Makspoeng", number: oppgave.maksPoeng, isDecimalAllowed: true)
-                            Picker("Prøvedel", selection: oppgave.provedelerId) {
-                                ForEach(prøveDeler) { provedel in
-                                    Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
-                                }
-                            }
-                            .pickerStyle(.menu)
 
+                Section("Prøvedeler") {
+                    List {
+                        ForEach($prøveDeler) { del in
+                            TextField("Navn på prøvedel", text: del.navn)
                         }
-                        
+                        .onDelete(perform: slettPrøvedelFraListe)
+
+                        Button {
+                            prøveDeler.append(Proverdeler(id: UUID().uuidString, navn: "", proveId: proveid))
+                        } label: {
+                            Image(systemName: "plus.circle").foregroundColor(.green)
+                        }
                     }
-                    .onDelete(perform: slettOppgaveFraListe)
-                    Button {
-                        oppgaver.append(Oppgaver(id: UUID().uuidString, navn: "",  provedelerId: prøveDeler.first?.id ?? "", maksPoeng: 1, gammelMaksPoeng: 1))
-                    } label: {
-                        Image(systemName: "plus.circle").foregroundColor(.green)
+                    .onAppear {
+                        if prøveDeler.isEmpty {
+                            prøveDeler.append(Proverdeler(id: UUID().uuidString, navn: "Del 1", proveId: proveid))
+                        }
                     }
                 }
-            }
-            HStack {
-                Button("Avbryt") {
-                    visKlassevisningSheet = nil
+
+                Section("Oppgaver") {
+                    HStack {
+                        TextField("Oppgavenavn: 1-15, 1.a-d", text: $nyeOppgaver)
+                            .onSubmit {
+                                leggTilNyeOppgaver(prøvedelerId: prøveDeler.first?.id ?? "")
+                            }
+                        NumericTextField("Makspoeng", number: $maksPoeng, isDecimalAllowed: true)
+                        Picker("Prøvedel", selection: $valgtProvedelerID) {
+                            ForEach(prøveDeler) { provedel in
+                                Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
+                            }
+                        }
+                        Button("Legg til") {
+                            leggTilNyeOppgaver(prøvedelerId: valgtProvedelerID)
+                        }
+                    }
+
+                    List {
+                        ForEach($oppgaver) { oppgave in
+                            HStack {
+                                TextField("Oppgavenavn", text: oppgave.navn)
+                                Spacer()
+                                NumericTextField("Makspoeng", number: oppgave.maksPoeng, isDecimalAllowed: true)
+                                Picker("Prøvedel", selection: oppgave.provedelerId) {
+                                    ForEach(prøveDeler) { provedel in
+                                        Text(provedel.navn).tag(provedel.id as Proverdeler.ID?)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                            }
+                        }
+                        .onDelete(perform: slettOppgaveFraListe)
+
+                        Button {
+                            oppgaver.append(Oppgaver(id: UUID().uuidString, navn: "",  provedelerId: prøveDeler.first?.id ?? "", maksPoeng: 1, gammelMaksPoeng: 1))
+                        } label: {
+                            Image(systemName: "plus.circle").foregroundColor(.green)
+                        }
+                    }
                 }
-                Button("Legg til") {
+
+                Button(action: {
                     Task {
                         await withErrorReporting {
                             try await database.write { db in
@@ -98,7 +101,6 @@ struct leggTilNyPr_veVisning: View {
                                 prøver.append(midlertidigPrøve)
                             }
                         }
-                        
                         for del in prøveDeler {
                             await withErrorReporting {
                                 try await database.write { db in
@@ -116,7 +118,6 @@ struct leggTilNyPr_veVisning: View {
                                 }
                             }
                         }
-                        
                         for elev in elever  {
                             let deltakerId = UUID().uuidString
                             await withErrorReporting {
@@ -135,11 +136,16 @@ struct leggTilNyPr_veVisning: View {
                             }
                         }
                     }
-                    visKlassevisningSheet = nil
-                }
-                    
+                    dismissWindow()
+                }, label: {
+                    Text("Legg til").font(.title3)
+                })
+                .buttonStyle(.glassProminent)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-        }.navigationTitle("Legg til ny prøve")
+        }
+        .navigationTitle("Legg til ny prøve")
     }
     
     func slettOppgaveFraListe(at offsets: IndexSet){

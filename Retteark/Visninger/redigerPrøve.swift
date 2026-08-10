@@ -11,7 +11,6 @@ import SQLiteData
 struct redigerPr_ve: View {
     @Binding var pvm: PrøveViewModel
 
-    @Binding var visKlassevisningSheet:VisKlassevisningSheet?
     @Dependency(\.defaultDatabase) var database
 
     @State var prøvenavn: String = ""
@@ -62,11 +61,6 @@ struct redigerPr_ve: View {
         .onAppear() {
             prøvenavn = pvm.prøve?.navn ?? ""
             visEleverKarakter = pvm.prøve?.visEleverKarakter ?? false
-        }
-        HStack {
-            Button("Lukk") {
-                visKlassevisningSheet = nil
-            }
         }
     }
             

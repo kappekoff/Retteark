@@ -13,22 +13,22 @@ import SQLiteData
 struct redigerKlasse: View {
     
     var valgtKlasseID: Klasser.ID
-    
+    @Environment(\.dismissWindow) private var dismissWindow
     @State private var tekstFraVisma: String = ""
     @Dependency(\.defaultDatabase) var database
-    @Binding var visKlassevisningSheet:VisKlassevisningSheet?
     
     @State private var midlertidigKlasseNavn: String = ""
     @State private var midlertidigKlasseSkoleår: String = ""
     
     
     @Binding var klasser : [Klasser]
+    @State var klasse: Klasser? = nil
     @State var elever: [Elever] = []
     
     
     
     var body: some View {        
-        VStack {
+        VStack {	
             NavigationStack {
                 
                 TextInputField(title: "Klassenavn", text: $midlertidigKlasseNavn)
@@ -52,22 +52,15 @@ struct redigerKlasse: View {
                         }
                     } label: {
                         Image(systemName: "plus.circle").foregroundColor(.green)                }
-                }
-                Button("Lukk") {
-                    visKlassevisningSheet = nil
-                }
-                
+                }                
             }
         }
-        .onAppear {
-            Task {
-                await hentKlasser()
-                midlertidigKlasseNavn = klasser.first?.navn ?? ""
-                midlertidigKlasseSkoleår = klasser.first?.skoleår ?? ""
-            }
-            Task {
-                await hentElever()
-            }
+        .task(id: valgtKlasseID) {
+            print("valgtKlasse id er \(valgtKlasseID)")
+            await hentKlasse()
+            midlertidigKlasseNavn = klasse?.navn ?? ""
+            midlertidigKlasseSkoleår = klasse?.skoleår ?? ""
+            await hentElever()
         }
         .onChange(of: [midlertidigKlasseNavn, midlertidigKlasseSkoleår]) { _, _ in
             Task {
@@ -85,12 +78,12 @@ struct redigerKlasse: View {
         }
     }
             
-    func hentKlasser() async {
+    func hentKlasse() async {
         await withErrorReporting {
             try await database.read { db in
-                klasser = try Klasser
+                klasse = try Klasser
                     .where{ $0.id.eq(self.valgtKlasseID) }
-                    .fetchAll(db)
+                    .fetchOne(db)
             }
         }
     }

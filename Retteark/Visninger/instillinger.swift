@@ -18,6 +18,7 @@ struct instillinger: View {
     var body: some View {
         Text("Instillinger").font(.largeTitle)
         List(){
+            }
             Section("Kategorier"){
                 ForEach($pvm.kategorier) { kategori in
                     kategorierRad(kategori: kategori)
@@ -64,23 +65,38 @@ struct instillinger: View {
                 }
             }
             Section("Om prøven"){
-                Toggle("Vis elever karakter", isOn: $visEleverKarakter)
-                    .onChange(of: visEleverKarakter) { gammelverdi, nyVerdi in
-                        Task {
-                            await withErrorReporting {
-                                try await database.write { db in
-                                    if var prøve = self.pvm.prøve {
-                                        prøve.visEleverKarakter = nyVerdi
-                                        try Prover.update(prøve).execute(db)
-                                    }
+                Toggle("Vis elever karakter", isOn: Binding(get: {
+                    pvm.prøve?.visEleverKarakter ?? false
+                }, set: { nyVerdi in
+                    pvm.prøve?.visEleverKarakter = nyVerdi
+                }))
+                .onChange(of: pvm.prøve?.visEleverKarakter) {
+                    Task {
+                        await withErrorReporting {
+                            try await database.write { db in
+                                if var prøve = self.pvm.prøve {
+                                    try Prover.update(prøve).execute(db)
                                 }
                             }
                         }
                     }
-            }
-        }
-        .task {
-            visEleverKarakter = pvm.prøve?.visEleverKarakter ?? false
+                }
+                TextInputField(title: "Prøvenavn", text: Binding(get: {
+                    pvm.prøve?.navn ?? "Fant ikke prøvenavn"
+                }, set: { nyVerdi in
+                    pvm.prøve?.navn = nyVerdi
+                }))
+                .onChange(of: pvm.prøve?.navn) {
+                    let midlertidigProve = Prover(id: pvm.prøve?.id ?? "", navn: pvm.prøve?.navn ?? "", visEleverKarakter:pvm.prøve?.visEleverKarakter ?? false, klasseId: pvm.prøve?.klasseId ?? "")
+                    Task {
+                        await withErrorReporting {
+                            try await database.write { db in
+                                try  Prover.update(midlertidigProve)
+                                    .execute(db)
+                            }
+                        }
+                    }
+                }
         }
         Button("Lukk") {
             viserSheet = nil

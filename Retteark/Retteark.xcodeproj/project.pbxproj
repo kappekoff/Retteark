@@ -12,6 +12,7 @@
 		94361DCD2E6720820019496B /* DeltakerRadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94361DCC2E6720820019496B /* DeltakerRadView.swift */; };
 		9452CB8D2FD988110085A257 /* PrøveViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9452CB8C2FD987FB0085A257 /* PrøveViewModel.swift */; };
 		949429E5293D243C00543B19 /* bakgrunsfarger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949429E4293D243C00543B19 /* bakgrunsfarger.swift */; };
+		94B54D463024BE67000DAA9D /* valg.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B54D453024BE5C000DAA9D /* valg.swift */; };
 		94B82C4C28CBCF350086368A /* klasseVisning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B82C4B28CBCF350086368A /* klasseVisning.swift */; };
 		94CC300528953FD600A193F4 /* PoengView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94CC300428953FD600A193F4 /* PoengView.swift */; };
 		94CC3007289B046800A193F4 /* NumericTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94CC3006289B046800A193F4 /* NumericTextField.swift */; };
@@ -73,6 +74,7 @@
 		9452CB8C2FD987FB0085A257 /* PrøveViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrøveViewModel.swift"; sourceTree = "<group>"; };
 		948D050C290DAFFD00359FD8 /* Retteark.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Retteark.entitlements; sourceTree = "<group>"; };
 		949429E4293D243C00543B19 /* bakgrunsfarger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = bakgrunsfarger.swift; sourceTree = "<group>"; };
+		94B54D453024BE5C000DAA9D /* valg.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = valg.swift; sourceTree = "<group>"; };
 		94B82C4B28CBCF350086368A /* klasseVisning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = klasseVisning.swift; sourceTree = "<group>"; };
 		94CC300428953FD600A193F4 /* PoengView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoengView.swift; sourceTree = "<group>"; };
 		94CC3006289B046800A193F4 /* NumericTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumericTextField.swift; sourceTree = "<group>"; };
@@ -205,6 +207,7 @@
 				DE05745028C6073B001D487B /* VisElevTilbakemleding.swift */,
 				DE993B2D291BC43D004889EC /* Fokus.swift */,
 				9452CB8C2FD987FB0085A257 /* PrøveViewModel.swift */,
+				94B54D453024BE5C000DAA9D /* valg.swift */,
 				DEECF8B829364525007B59FF /* Karaktergrense.swift */,
 				DE0620D828D1F482008AF4EA /* Tilbakemelding.swift */,
 			);
@@ -405,6 +408,7 @@
 				DE118C7C292E29B100351BC4 /* skrivInnOppgaver.swift in Sources */,
 				94CC3009289D951D00A193F4 /* sumCelle.swift in Sources */,
 				DE37053428AA2A0200EAC29F /* karakterView.swift in Sources */,
+				94B54D463024BE67000DAA9D /* valg.swift in Sources */,
 				DE85159C28DC9AAB0048913A /* finnEleverFraVisma.swift in Sources */,
 				DE993B2C291A726F004889EC /* maxPoengVisning.swift in Sources */,
 				DE9AB23D2916767B00B67FD7 /* tallEllerStrekVisning.swift in Sources */,

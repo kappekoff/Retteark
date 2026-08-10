@@ -10,11 +10,12 @@ import SQLiteData
     
 struct leggTilNyKlasseVisning: View {
     @Dependency(\.defaultDatabase) var database
-    @State var tekstFraVisma: String
-    @State var klasseNavn: String
-    @State var skoleÅr: String
+    @Environment(\.dismissWindow) private var dismissWindow
+    @State var tekstFraVisma: String = ""
+    @State var klasseNavn: String = ""
+    @State var skoleÅr: String = ""
     @State var elever: [Elever] = []
-    @Binding var visKlassevisningSheet: VisKlassevisningSheet?
+    //@Binding var visKlassevisningSheet: VisKlassevisningSheet?
     @Binding var klasser: [Klasser]
     
     var body: some View {
@@ -49,35 +50,34 @@ struct leggTilNyKlasseVisning: View {
                 }
             }
         }
-        HStack {
-            Button("Avbryt") {
-                visKlassevisningSheet = nil
+        Button(action: {
+            let klasseId = UUID().uuidString
+            Task {
+                await withErrorReporting {
+                    try await database.write { db in
+                        let midlertidigKlasse = Klasser(id: klasseId, navn: klasseNavn, skoleår: skoleÅr)
+                        try  Klasser.insert{midlertidigKlasse}.execute(db)
+                        klasser.append(midlertidigKlasse)
+                    }
+                }
             }
-            Button("Legg til") {
-                let klasseId = UUID().uuidString
+            for elev in elever {
                 Task {
                     await withErrorReporting {
                         try await database.write { db in
-                            let midlertidigKlasse = Klasser(id: klasseId, navn: klasseNavn, skoleår: skoleÅr)
-                            try  Klasser.insert{midlertidigKlasse}.execute(db)
-                            klasser.append(midlertidigKlasse)
+                            let midlertidigElev = Elever(id: elev.id, navn: elev.navn, klasseId: klasseId)
+                            try  Elever.insert{midlertidigElev}.execute(db)
                         }
                     }
                 }
-                for elev in elever {
-                    Task {
-                        await withErrorReporting {
-                            try await database.write { db in
-                                let midlertidigElev = Elever(id: elev.id, navn: elev.navn, klasseId: klasseId)
-                                try  Elever.insert{midlertidigElev}.execute(db)
-                            }
-                        }
-                    }
-                }
-                visKlassevisningSheet = nil
             }
-        }
-        
+            dismissWindow(id: "nyKlasse")//visKlassevisningSheet = nil
+        }, label: {
+            Text("Legg til").font(.title3)
+        })
+        .buttonStyle(.glassProminent)
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
     
     func slettElevFraListe(at offsets: IndexSet){

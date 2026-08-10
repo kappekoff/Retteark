@@ -32,24 +32,3 @@ enum VisElevTilbakemleding: Identifiable  {
             
     }
 }
-
-
-enum VisKlassevisningSheet: Identifiable{
-    case leggTilKlasse
-    case leggTilPrøve
-    case redigerKlasse(klasseid: Klasser.ID)
-    case redigerPrøve
-    
-    var id: String {
-        switch self {
-        case .leggTilKlasse:
-            return "leggTilKlasse"
-        case .leggTilPrøve:
-            return "leggTilPrøve"
-        case .redigerKlasse:
-            return "redigerKlasse"
-        case .redigerPrøve:
-            return "redigerPrøve"
-        }
-    }
-}

@@ -10,20 +10,22 @@ import SQLiteData
 
 struct klasseVisning: View {
     @ObservationIgnored @Dependency(\.defaultDatabase) var database
+    @Environment(\.openWindow) var openWindow
+    @EnvironmentObject var valg: Valg
     
     @State var pvm: PrøveViewModel = PrøveViewModel()
 
     @State private var visSideKolonner = NavigationSplitViewVisibility.all
-    @State private var valgtKlasseID: Klasser.ID?
-    @State private var valgtPrøveID: Prover.ID?
-    @State var visKlassevisningSheet: VisKlassevisningSheet? = nil
     
-    @State var klasser: [Klasser] = []
-    @State var prøver: [Prover] = []
+    @State private var trykketPåSlettKlasse: (vis: Bool, id: Klasser.ID?) = (false, nil)
+    @State private var trykketPåSlettPrøve: (vis: Bool, id: Prover.ID?) = (false, nil)
+    
+    @Binding var klasser: [Klasser] 
+    @Binding var prøver: [Prover]
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visSideKolonner){
-           List(selection: $valgtKlasseID) {
+            List(selection: $valg.valgtKlasseID) {
                 ForEach(klasser){ valgtKlasse in
                     HStack {
                         Text(valgtKlasse.navn)
@@ -31,35 +33,42 @@ struct klasseVisning: View {
                         Text(valgtKlasse.skoleår)
                     }
                     .font(.title)
-                    .swipeActions {
+                    .tag(valgtKlasse.id)
+                    .contextMenu {
                         Button(role: .destructive) {
-                            Task {
-                                await slettKlasseFraListe(klasse: valgtKlasse)
-                            }
+                            let id = valgtKlasse.id
+                            trykketPåSlettKlasse = (true, id)
                         } label: {
-                            Image(systemName: "trash")
+                            Label("Slett", systemImage: "trash")
                         }
-                        
                         Button {
-                            visKlassevisningSheet = .redigerKlasse(klasseid: valgtKlasse.id)
+                            valg.valgtKlasseID = valgtKlasse.id
+                            openWindow(id: "redigerKlasse")
                         } label: {
-                            Image(systemName: "square.and.pencil")
+                            Label("Rediger", systemImage: "square.and.pencil")
                         }
-                        .tint(.yellow)
                     }
                 }
-                .onDelete(perform: funksjonSomIkkeSletterNoe)
+                .alert("Slett klasse?", isPresented: $trykketPåSlettKlasse.vis) {
+                    Button("Avbryt", role: .cancel) {}
+                    Button("Slett", role: .destructive) {
+                        if let klasseId = trykketPåSlettKlasse.id {
+                            if let klasse = klasser.first(where:  {klasse in klasse.id == klasseId}) {
+                                Task {
+                                    await slettKlasseFraListe(klasse: klasse)
+                                }
+                            }
+                        }
+                    }
+                } message: {
+                        Text("Er du sikker?")
+                }
            }
             .navigationTitle("Klasser")
             .toolbar {
-                ToolbarItem {
-                    #if os(iOS)
-                    EditButton()
-                    #endif
-                }
                 ToolbarItem(placement: .automatic) {
                     Button {
-                        visKlassevisningSheet = .leggTilKlasse
+                        openWindow(id: "nyKlasse")//visKlassevisningSheet = .leggTilKlasse
                     } label: {
                         Image(systemName: "plus.circle").foregroundColor(.green)
                     }
@@ -67,28 +76,34 @@ struct klasseVisning: View {
             }
             .toolbar(removing: .sidebarToggle)
             } content: {
-            if (valgtKlasseID != nil) {
-                List(selection: $valgtPrøveID) {
+            if (valg.valgtKlasseID != nil) {
+                List(selection: $valg.valgtPrøveID) {
                     ForEach(prøver){ valgtPrøve in
                         Text(valgtPrøve.navn).font(.title2)
-                            .swipeActions {
-                                Button {
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    let id = valgtPrøve.id
+                                    trykketPåSlettPrøve = (true, id)
+                                } label: {
+                                    Label("Slett", systemImage: "trash")
+                                }
+                                //
+                            }
+                    }
+                    .alert("Slett Prøve?", isPresented: $trykketPåSlettPrøve.vis) {
+                        Button("Avbryt", role: .cancel) {}
+                        Button("Slett", role: .destructive) {
+                            if let prøveId = trykketPåSlettPrøve.id {
+                                if let valgtPrøve = prøver.first(where:  {$0.id == prøveId}) {
                                     Task {
                                         await slettPrøveFraKlasse(prøve: valgtPrøve)
                                     }
-                                } label: {
-                                    Image(systemName: "trash")
                                 }
-                                .tint(.red)
-                                /*Button {
-                                    visKlassevisningSheet = .redigerPrøve
-                                } label: {
-                                    Image(systemName: "square.and.pencil")
-                                }
-                                .tint(.yellow)*/
                             }
+                        }
+                    } message: {
+                            Text("Er du sikker?")
                     }
-                    .onDelete(perform: funksjonSomIkkeSletterNoe)
                 }
                 .navigationTitle("Prøver")
                 .toolbar{
@@ -99,7 +114,7 @@ struct klasseVisning: View {
                     }
                     ToolbarItem(placement: .principal) {
                         Button {
-                            visKlassevisningSheet = .leggTilPrøve
+                            openWindow(id: "leggTilPrøve")
                         } label: {
                             Image(systemName: "plus.circle").foregroundColor(.green)
                         }
@@ -125,32 +140,18 @@ struct klasseVisning: View {
                     }
                     Spacer()
                 }
-                ContentView(valgtKlasseID: valgtKlasseID, valgtPrøveID: valgtPrøveID, pvm: $pvm)
+                ContentView(valgtKlasseID: valg.valgtKlasseID, valgtPrøveID: valg.valgtPrøveID, pvm: $pvm)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             
         }
-        .onChange(of: valgtKlasseID) {
+        .onChange(of: valg.valgtKlasseID) {
             Task {
                 await hentProverForKlasse()
             }
         }
         .task {
             await hentKlasser()
-        }
-        .fullScreenCover(item: $visKlassevisningSheet, onDismiss: {visKlassevisningSheet = nil}) { visKlassevisningSheet in
-            switch visKlassevisningSheet {
-            case .leggTilKlasse:
-                leggTilNyKlasseVisning(tekstFraVisma: "", klasseNavn: "", skoleÅr: "",  visKlassevisningSheet: $visKlassevisningSheet, klasser: $klasser)
-            case .leggTilPrøve:
-                if let valgtKlasseID = valgtKlasseID {
-                    leggTilNyPr_veVisning(klasseID: valgtKlasseID,  visKlassevisningSheet: $visKlassevisningSheet, prøver: $prøver)
-                }
-            case .redigerKlasse(let klasseid):
-                redigerKlasse(valgtKlasseID: klasseid, visKlassevisningSheet: $visKlassevisningSheet, klasser: $klasser)
-            case .redigerPrøve:
-                redigerPr_ve(pvm: $pvm, visKlassevisningSheet: $visKlassevisningSheet)
-            }
         }
     }
     
@@ -186,7 +187,7 @@ struct klasseVisning: View {
         await withErrorReporting {
             try await database.read { db in
                 prøver = try Prover
-                    .where{ $0.klasseId.eq(self.valgtKlasseID ?? "")}
+                    .where{ $0.klasseId.eq(self.valg.valgtKlasseID ?? "")}
                     .fetchAll(db)
             }
         }
