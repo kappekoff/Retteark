@@ -11,7 +11,7 @@ import SwiftUI
 class Valg: ObservableObject {
     @Published var valgtKlasseID: Klasser.ID?
     @Published var valgtPrøveID: Prover.ID?
-    @Published var valgtDeltakerID: Deltakere.ID?
+    @Published var valgtDeltaker: Deltakere?
     
 }
 

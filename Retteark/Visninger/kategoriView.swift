@@ -11,11 +11,9 @@ import SQLiteData
 
 struct kategoriView: View {
     
-    @Binding var viserSheet: VisElevTilbakemleding?
     @Dependency(\.defaultDatabase) var database
     @Binding var pvm: PrøveViewModel
 
-    
     var body: some View {
         VStack {
             Text("Kategorier og oppgaver").font(.largeTitle)
@@ -63,9 +61,6 @@ struct kategoriView: View {
                             .border(.primary)
                     }
                 }
-            }
-            Button("Lukk") {
-                viserSheet = nil
             }
         }
     }

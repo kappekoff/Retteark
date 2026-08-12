@@ -13,7 +13,7 @@ struct klasseVisning: View {
     @Environment(\.openWindow) var openWindow
     @EnvironmentObject var valg: Valg
     
-    @State var pvm: PrøveViewModel = PrøveViewModel()
+    @Binding var pvm: PrøveViewModel
 
     @State private var visSideKolonner = NavigationSplitViewVisibility.all
     
@@ -66,15 +66,15 @@ struct klasseVisning: View {
            }
             .navigationTitle("Klasser")
             .toolbar {
-                ToolbarItem(placement: .automatic) {
+                ToolbarItem(placement: .primaryAction) {
                     Button {
-                        openWindow(id: "nyKlasse")//visKlassevisningSheet = .leggTilKlasse
+                        openWindow(id: "nyKlasse")
                     } label: {
                         Image(systemName: "plus.circle").foregroundColor(.green)
                     }
                 }
             }
-            .toolbar(removing: .sidebarToggle)
+            //.toolbar(removing: .sidebarToggle)
             } content: {
             if (valg.valgtKlasseID != nil) {
                 List(selection: $valg.valgtPrøveID) {
@@ -108,13 +108,9 @@ struct klasseVisning: View {
                 .navigationTitle("Prøver")
                 .toolbar{
                     ToolbarItem(placement: .primaryAction) {
-                        #if os(iOS)
-                        EditButton()
-                        #endif
-                    }
-                    ToolbarItem(placement: .principal) {
                         Button {
                             openWindow(id: "leggTilPrøve")
+
                         } label: {
                             Image(systemName: "plus.circle").foregroundColor(.green)
                         }
@@ -125,24 +121,32 @@ struct klasseVisning: View {
                 Text("Velg klasse")
             }
         } detail: {
-            VStack {
+            /*VStack {
                 HStack {
                     Button {
-                        if(visSideKolonner == .all) {
-                            visSideKolonner = .detailOnly
-                        }
-                        else if(visSideKolonner == .detailOnly) {
-                            visSideKolonner = .all
+                        print("visSideKolonner før \(visSideKolonner)")
+                        withAnimation(.easeOut(duration: 0.2)){
+                            switch visSideKolonner {
+                            case .all:
+                                visSideKolonner = .doubleColumn
+                            case .doubleColumn:
+                                visSideKolonner = .detailOnly
+                            case .detailOnly:
+                                visSideKolonner = .all
+                            default:
+                                visSideKolonner = .all
+                            }
+                            print("visSideKolonner etter \(visSideKolonner)")
                         }
                     } label: {
                         Image(systemName: "sidebar.left")
                             .font(.title2)
                     }
                     Spacer()
-                }
+                }*/
                 ContentView(valgtKlasseID: valg.valgtKlasseID, valgtPrøveID: valg.valgtPrøveID, pvm: $pvm)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            //}
             
         }
         .onChange(of: valg.valgtKlasseID) {

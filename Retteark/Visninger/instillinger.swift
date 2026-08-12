@@ -10,7 +10,6 @@ import SQLiteData
 
 struct instillinger: View {
     @Dependency(\.defaultDatabase) var database
-    @Binding var viserSheet: VisElevTilbakemleding?
     @Binding var pvm: PrøveViewModel
     @State var visEleverKarakter: Bool = false
    
@@ -18,7 +17,6 @@ struct instillinger: View {
     var body: some View {
         Text("Instillinger").font(.largeTitle)
         List(){
-            }
             Section("Kategorier"){
                 ForEach($pvm.kategorier) { kategori in
                     kategorierRad(kategori: kategori)
@@ -59,11 +57,11 @@ struct instillinger: View {
                     Image(systemName: "plus.circle").foregroundColor(.green)
                 }
             }
-            Section("Deltakere") {
-                ForEach($pvm.deltakere) { deltaker in
-                    deltakerRad(deltaker: deltaker)
+                Section("Deltakere") {
+                    ForEach($pvm.deltakere) { deltaker in
+                        deltakerRad(deltaker: deltaker)
+                    }
                 }
-            }
             Section("Om prøven"){
                 Toggle("Vis elever karakter", isOn: Binding(get: {
                     pvm.prøve?.visEleverKarakter ?? false
@@ -97,9 +95,7 @@ struct instillinger: View {
                         }
                     }
                 }
-        }
-        Button("Lukk") {
-            viserSheet = nil
+            }
         }
     }
     

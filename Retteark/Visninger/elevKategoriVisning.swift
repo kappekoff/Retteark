@@ -9,8 +9,6 @@ import SwiftUI
 import SQLiteData
 
 struct elevTilbakemeldingVisning: View {
-
-    @Binding var visElevTilbakemleding:VisElevTilbakemleding?
     var lagerPDF: Bool = false
     
     var deltaker: Deltakere
@@ -20,12 +18,9 @@ struct elevTilbakemeldingVisning: View {
 
         ScrollView {
             VStack {
-                top(deltaker: deltaker, pvm: $pvm, visElevtilbakemelding: $visElevTilbakemleding)
-                hovedinnhold(deltaker: deltaker, pvm: $pvm, visElevTilbakemleding: $visElevTilbakemleding,  lagerPDF: false)
+                top(deltaker: deltaker, pvm: $pvm)
+                hovedinnhold(deltaker: deltaker, pvm: $pvm, lagerPDF: false)
             }
-        }
-        Button("Lukk") {
-            visElevTilbakemleding = nil
         }
     }
 }
@@ -35,9 +30,7 @@ struct top: View {
     var deltaker: Deltakere
     @Binding var pvm: PrøveViewModel
     @State var visFilvelger = false
-    
-    @Binding var visElevtilbakemelding: VisElevTilbakemleding?
-  
+      
     var body: some View {
         HStack {
             Text(deltaker.navn).font(.largeTitle).frame(alignment: .center)
@@ -50,8 +43,8 @@ struct top: View {
                 switch result {
                 case .success(let file):
                     lagPDF(innhold: VStack {
-                        top(deltaker: deltaker, pvm:$pvm, visElevtilbakemelding: $visElevtilbakemelding)
-                        hovedinnhold(deltaker: deltaker, pvm: $pvm, visElevTilbakemleding: $visElevtilbakemelding, lagerPDF: true)
+                        top(deltaker: deltaker, pvm:$pvm)
+                        hovedinnhold(deltaker: deltaker, pvm: $pvm, lagerPDF: true)
                     }, filplassering: file)
                 case .failure(let error):
                     print(error)
@@ -66,7 +59,6 @@ struct hovedinnhold: View {
     @Dependency(\.defaultDatabase) var database
     var deltaker: Deltakere
     @Binding var pvm: PrøveViewModel
-    @Binding var visElevTilbakemleding:VisElevTilbakemleding?
   
     var lagerPDF: Bool = false
 

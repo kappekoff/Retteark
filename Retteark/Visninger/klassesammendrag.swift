@@ -10,7 +10,6 @@ import Charts
 import SQLiteData
 
 struct Klassesammendrag: View {
-    @Binding var viserSheet: VisElevTilbakemleding?
     @State var visFilvelger: Bool = false
     
     @Binding var pvm: PrøveViewModel
@@ -45,12 +44,6 @@ struct Klassesammendrag: View {
                 kategoriSammendrag(pvm: $pvm)
                 Text("Karakterer").font(.title)
                 Stolpediagram(pvm: $pvm).frame(height: 500)
-            }
-            
-            Button {
-                viserSheet = nil
-            } label: {
-                Text("Lukk")
             }
         }
     }

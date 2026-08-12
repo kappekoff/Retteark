@@ -12,9 +12,10 @@ import SQLiteData
 struct ContentView: View {
     var valgtKlasseID: Klasser.ID?
     var valgtPrøveID: Prover.ID?
-    
+    @Environment(\.openWindow) var openWindow
+
     @Binding var pvm: PrøveViewModel
-    
+     
     @State var viserSheet: VisElevTilbakemleding? = nil
     @State var visFilvelger: Bool = false
     @State var tilbakemledingerLaget: Double = 0.0
@@ -35,15 +36,13 @@ struct ContentView: View {
                             .pickerStyle(.menu)
                         }
                         Button(action: {
-                            viserSheet = .valgtKategorier
-                            
+                            openWindow(id: "valgtKategorier")
                         }, label: {
                             Image(systemName: "squareshape.split.3x3")
                         })
                         .keyboardShortcut("k")
                         Button(action: {
-                            viserSheet = .velgtInstillinger(proveID: valgtPrøveID)
-                            
+                            openWindow(id: "velgtInstillinger")
                         }, label: {
                             Image(systemName: "gear")
                         })
@@ -68,7 +67,7 @@ struct ContentView: View {
                                  if let prøve = pvm.prøve {
                                      lagPDF(innhold: VStack {
                                          Text(deltaker.navn).font(.largeTitle)
-                                         hovedinnhold(deltaker: deltaker, pvm: $pvm, visElevTilbakemleding: Binding.constant(.valgtElev(deltaker: deltaker)), lagerPDF: true)
+                                         hovedinnhold(deltaker: deltaker, pvm: $pvm, lagerPDF: true)
                                      }, filplassering: dataPath.appendingPathComponent("\(prøve.navn)_\(deltaker.navn).pdf", conformingTo: .pdf))
                                  }
                              }
@@ -78,33 +77,13 @@ struct ContentView: View {
                              }
                          }
                         Button(action: {
-                            viserSheet = .velgtKlassesammendrag
-                            
+                            openWindow(id: "velgtKlassesammendrag")
                         }, label: {
                             Image(systemName: "chart.bar.xaxis")
                         })
                         .keyboardShortcut("p")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .fullScreenCover(item: $viserSheet, onDismiss: {
-                        viserSheet = nil
-                    })
-                    { viserSheet in
-                        switch viserSheet{
-                        case .valgtKategorier:
-                            kategoriView(viserSheet: $viserSheet, pvm: $pvm)
-                        case .velgtInstillinger:
-                            instillinger(viserSheet: $viserSheet, pvm: $pvm)
-                        case .velgtKlassesammendrag:
-                            Klassesammendrag(viserSheet: $viserSheet, pvm: $pvm)
-                        case .viserProgressView:
-                            ProgressView("Lagrer tilbakemeldinger", value: tilbakemledingerLaget)
-                                .progressViewStyle(.circular)
-                            
-                        default:
-                            Text("Du skal aldri komme hit")
-                        }
-                    }
+                    .buttonStyle(.glassProminent)
                     if(pvm.lastetPrøveID == valgtPrøveID) {
                         poengTabellView(pvm: $pvm)
                             .padding([.bottom, .leading, .trailing])

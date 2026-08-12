@@ -13,6 +13,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Retteark
 @main
 struct RettearkApp: App {
     @StateObject var valg = Valg()
+    @State var pvm: PrøveViewModel = PrøveViewModel()
     @State var klasser: [Klasser] = []
     @State var prøver: [Prover] = []
     init() {
@@ -22,7 +23,7 @@ struct RettearkApp: App {
     }
     var body: some Scene {
         WindowGroup {
-            klasseVisning(klasser: $klasser, prøver: $prøver)
+            klasseVisning(pvm: $pvm, klasser: $klasser, prøver: $prøver)
         }
         .environmentObject(valg)
         
@@ -31,13 +32,23 @@ struct RettearkApp: App {
         }
         .environmentObject(valg)
         
+        WindowGroup("Klassesammendrag", id: "velgtKlassesammendrag") {
+            Klassesammendrag(pvm: $pvm)
+        }
+        .environmentObject(valg)
+        
         WindowGroup("Rediger klasse", id: "redigerKlasse") {
-
             if let valgtKlasseID = valg.valgtKlasseID {
                 redigerKlasse(valgtKlasseID: valgtKlasseID, klasser: $klasser)
-                    .onAppear {
-                        print("wondowgrpo \(valg.valgtKlasseID)")
-                    }
+
+            }
+        }
+        .environmentObject(valg)
+        
+        
+        WindowGroup("Tilvakemelding til elev", id:".valgtElev") {
+            if pvm.prøve != nil, let deltaker = valg.valgtDeltaker {
+                elevTilbakemeldingVisning(lagerPDF: false, deltaker: deltaker, pvm: $pvm)
             }
         }
         .environmentObject(valg)
@@ -46,6 +57,16 @@ struct RettearkApp: App {
             if let valgtKlasseID = valg.valgtKlasseID {
                 leggTilNyPr_veVisning(klasseID: valgtKlasseID, prøver: $prøver)
             }
+        }
+        .environmentObject(valg)
+        
+        WindowGroup("Kategorier", id:"valgtKategorier") {
+            kategoriView(pvm: $pvm)
+        }
+        .environmentObject(valg)
+        
+        WindowGroup("Instillinger", id:"velgtInstillinger") {
+            instillinger(pvm: $pvm)
         }
         .environmentObject(valg)
     }

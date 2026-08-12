@@ -10,6 +10,10 @@ import SQLiteData
 
 struct poengTabellView: View {
     @Dependency(\.defaultDatabase) var database
+    
+    @Environment(\.openWindow) var openWindow
+    @EnvironmentObject var valg: Valg
+    
     @Binding var pvm: PrøveViewModel
     
     @State var visElevTilbakemleding: VisElevTilbakemleding? = nil
@@ -40,20 +44,6 @@ struct poengTabellView: View {
                 poegnOmrådeBredde = nyBredde - navnBredde - oppsummeringsBredde
             }
         }
-        .fullScreenCover(item: $visElevTilbakemleding, onDismiss: { visElevTilbakemleding = nil }) { visElevTilbakemleding in
-            switch visElevTilbakemleding{
-            case .valgtElev(let valgtDeltaker):
-                if pvm.prøve != nil {
-                    elevTilbakemeldingVisning(visElevTilbakemleding: $visElevTilbakemleding, lagerPDF: false, deltaker: valgtDeltaker, pvm: $pvm)
-                }
-                else {
-                    Text("Fant ikke prøve")
-                }
-                
-            default:
-                Text("Du skal aldri komme hit")
-            }
-        }
         .onAppear() {
             if(pvm.poenger.count > 0) {
                 fokus_posisjon = pvm.poenger[PoengNøkkel(deltakerId: pvm.deltakere.first?.id ?? "", oppgaveId: pvm.oppgaver.first?.id ?? "")]?.id ?? ""
@@ -66,7 +56,9 @@ struct poengTabellView: View {
         LazyVStack(spacing: 0){
             ForEach(Array(pvm.deltakere.enumerated()), id: \.element.id) { indeks, deltaker in
                 Button(action: {
-                    visElevTilbakemleding = .valgtElev(deltaker:  deltaker)
+                    valg.valgtDeltaker = deltaker
+                    openWindow(id: ".valgtElev")
+                    //visElevTilbakemleding = .valgtElev(deltaker:  deltaker)
                 }, label: {
                     Text(deltaker.navn)
                 })
@@ -131,10 +123,10 @@ struct poengTabellView: View {
                 navneKolonne
                 poengOmråde
                 oppsummeringsOmråde
+                Spacer()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(.yellow)
     }
     
     private var maksPoengRad: some View {
@@ -182,7 +174,6 @@ struct poengTabellView: View {
             }
             .border(.primary).background(.green)
         }
-        .background(.cyan)
     }
 }
 
