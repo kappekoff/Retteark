@@ -183,6 +183,8 @@ struct oppgaveNavnCelle: View {
     
     var body : some View {
         TextField("Oppgave navn", text: $oppgaveNavn)
+            .textFieldStyle(.plain)
+            .background(.clear)
             .frame(alignment: .center)
             .multilineTextAlignment(.center)
             .bold()

@@ -50,6 +50,8 @@ public struct NumericTextField: View {
             .onChange(of: string) {
                 numberChanged(newValue: string)
             }
+            .textFieldStyle(.plain)
+            .background(.clear)
             .onChange(of: number) { _, nyVerdi in
                 let formatertString: String
                 if let nyVerdi, let formatert = NumberFormatter.formatter.string(from: nyVerdi as NSNumber) {

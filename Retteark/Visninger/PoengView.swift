@@ -12,7 +12,7 @@ struct PoengView: View {
 
     var deltaker: Deltakere
     var oppgave: Oppgaver
-
+    
     @Binding var pvm: PrøveViewModel
     var poengVerdi: String? {
         return pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng

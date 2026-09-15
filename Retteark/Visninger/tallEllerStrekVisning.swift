@@ -11,9 +11,11 @@ import RegexBuilder
 struct tallEllerStrekVisning: View {
     @Binding var tekst: String
     @State var tittel: String
-    
+        
     var body: some View {
         TextField(tittel, text: $tekst)
+            .textFieldStyle(.plain)
+            .background(.clear)
             .onChange(of: tekst) {
                 endretTall(nyVerdi: tekst)
             }
