@@ -64,7 +64,7 @@ struct hovedinnhold: View {
 
     @State var framovermelding: String = ""
     let kategoriKolonner = [GridItem(.fixed(150)), GridItem(.fixed(150)), GridItem(.fixed(150))]
-    let poengKolonner = [GridItem(.flexible(minimum: 50), spacing: 0),GridItem(.flexible(minimum: 50), spacing: 0), GridItem(.flexible(minimum: 50), spacing: 0),GridItem(.flexible(minimum: 50), spacing: 0), GridItem(.flexible(minimum: 50), spacing: 0), GridItem(.flexible(minimum: 50), spacing: 0),GridItem(.flexible(minimum: 50), spacing: 0), GridItem(.flexible(minimum: 50), spacing: 0)]
+    let poengKolonner = [GridItem(.fixed(60), spacing: 0),GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0),GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0),GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0)]
   
     let farger: [Color] = [Color.teal, Color.red, Color.green, Color.indigo, Color.brown, Color.mint, Color.orange, Color.pink, Color.purple, Color.yellow, Color.gray, Color.cyan]
     
@@ -75,7 +75,7 @@ struct hovedinnhold: View {
                 if (pvm.prøveDeler.count > 1) {
                     Text(del.navn).font(.headline)
                 }
-                LazyVGrid(columns: poengKolonner, alignment: .leading, spacing: 10) {
+                LazyVGrid(columns: poengKolonner, alignment: .center, spacing: 10) {
                     ForEach(pvm.alleOppgaver.filter({$0.provedelerId == del.id})) { oppgave in
                         VStack(spacing: 0) {
                             Text(oppgave.navn)
@@ -175,7 +175,6 @@ struct hovedinnhold: View {
         }
         .padding(20)
         .fixedSize(horizontal: false, vertical: lagerPDF)
-        .frame(maxWidth:500)
     }
     
     func sumPoengForPrøvedel(del: Proverdeler) -> String {

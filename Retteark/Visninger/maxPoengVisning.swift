@@ -20,6 +20,10 @@ struct maxPoengVisning: View {
             .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
             .multilineTextAlignment(.center)
             .onChange(of: oppgave) {
+                if let indexTilOppgave = pvm.alleOppgaver.firstIndex(where: {$0.id == oppgave.id}) {
+                    pvm.alleOppgaver[indexTilOppgave].maksPoeng = oppgave.maksPoeng
+                }
+                
                 Task {
                     await pvm.oppdaterOppgaver(oppgave: oppgave)
                 }

@@ -40,6 +40,8 @@ struct Klassesammendrag: View {
                 }
             }
             ScrollView {
+                Text("Oppgaver").font(.title)
+                OppgaveKlasseSammendrag(pvm: pvm)
                 Text("Kategorier").font(.title)
                 kategoriSammendrag(pvm: $pvm)
                 Text("Karakterer").font(.title)
@@ -49,6 +51,57 @@ struct Klassesammendrag: View {
     }
 }
 
+struct OppgaveKlasseSammendrag: View {
+    var pvm: PrøveViewModel
+    let poengKolonner = [GridItem(.fixed(60), spacing: 0),GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0),GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0),GridItem(.fixed(60), spacing: 0), GridItem(.fixed(60), spacing: 0)]
+    
+    var body: some View {
+        ForEach(pvm.prøveDeler) { del in
+            if (pvm.prøveDeler.count > 1) {
+                Text(del.navn).font(.headline)
+            }
+            LazyVGrid(columns: poengKolonner, alignment: .center, spacing: 10) {
+                ForEach(pvm.alleOppgaver.filter({$0.provedelerId == del.id})) { oppgave in
+                    VStack(spacing: 0) {
+                        Text(oppgave.navn)
+                            .frame(width: 60, height: 20, alignment: .center)
+                            .background(.green)
+                            .border(.primary)
+                            .fontWeight(.bold)
+                        Text(String(oppgave.maksPoeng ?? -1))
+                            .frame(width: 60, height: 20, alignment: .center)
+                            .border(.primary)
+                            .background(.orange)
+                        Text(poengSomString(oppgaveId: oppgave.id))
+                            .frame(width: 60, height: 20, alignment: .center)
+                            .border(.primary)
+                    }
+                }
+            }
+        }
+        
+    }
+    
+    func poengSomString(oppgaveId: Oppgaver.ID) -> String {
+        var sum = 0.0
+        
+        for deltaker in pvm.deltakere {
+            sum += hentPoengForOppgave(oppgaveId: oppgaveId, deltakerId: deltaker.id) ?? 0
+        }
+        
+        return String(round(10*sum/Double(pvm.deltakere.count))/10)
+    }
+    
+    func hentPoengForOppgave(oppgaveId: Oppgaver.ID, deltakerId: Deltakere.ID) -> Double? {
+        let poeng = pvm.poenger[PoengNøkkel(deltakerId: deltakerId, oppgaveId: oppgaveId)]?.poeng
+        if let poeng = poeng {
+            if let poengVerdi = NumberFormatter.formatter.number(from: poeng)?.doubleValue {
+                return poengVerdi
+            }
+        }
+        return nil
+    }
+}
 struct Stolpediagram: View {
     
     @Binding var pvm: PrøveViewModel

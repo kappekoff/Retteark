@@ -20,9 +20,9 @@ struct poengTabellView: View {
     @State var fokus_posisjon: String = ""
     @FocusState var fokus: Fokus?
     
-    var navnBredde: CGFloat = 150
-    var oppgaveBredde: CGFloat = 75
-    var radHøyde: CGFloat = 50
+    let navnBredde: CGFloat = 100
+    let oppgaveBredde: CGFloat = 60
+    let radHøyde: CGFloat = 35
     @State private var horisontalOffset: CGFloat = 0
     @State var poegnOmrådeBredde: CGFloat = 0
     private var oppsummeringsBredde: CGFloat {
@@ -80,6 +80,7 @@ struct poengTabellView: View {
                             PoengView(deltaker: deltaker, oppgave: oppgave, pvm: $pvm)
                                 .frame(width: oppgaveBredde, height: radHøyde)
                                 .border(.primary)
+                                .focused($fokus, equals: .poengFokus(id: pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.id ?? ""))
                                 .onSubmit {
                                     let poeng = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng ?? "fant ikke poeng"
                                     if(poeng == "" ) {
@@ -119,7 +120,7 @@ struct poengTabellView: View {
     }
     private var hovedTabell: some View {
         ScrollView(.vertical){
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top , spacing: 0) {
                 navneKolonne
                 poengOmråde
                 oppsummeringsOmråde
