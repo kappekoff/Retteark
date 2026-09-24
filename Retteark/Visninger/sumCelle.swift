@@ -12,6 +12,9 @@ struct sumCelle: View {
     @Dependency(\.defaultDatabase) var database
 
     var pvm: PrøveViewModel
+    
+    var bredde: CGFloat = 75
+    var høyde: CGFloat = 50
 
     var deltaker: Deltakere
     var indeks: Int
@@ -24,7 +27,7 @@ struct sumCelle: View {
     var body: some View {
         Text(sum)
             .font(.title3)
-            .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
+            .frame(width: bredde,height: høyde)
             .border(.black)
             .background(indeks % 2 == 1  ? Color.background:.orange)
             .multilineTextAlignment(.center)

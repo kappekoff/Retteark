@@ -11,6 +11,8 @@ import SQLiteData
 struct karakterLa_sView: View {
     @Dependency(\.defaultDatabase) var database
     @Binding var pvm: PrøveViewModel
+    var høyde: CGFloat = 50
+    var bredde: CGFloat = 75
     var deltaker: Deltakere
     var indeks: Int
     @Binding var låstKarakter: Bool
@@ -27,7 +29,7 @@ struct karakterLa_sView: View {
         })
         .font(.title3)
         .fontWeight(.bold)
-        .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
+        .frame(width: bredde, height: høyde)
         .border(.black)
         .background(indeks % 2 == 1 ? Color.background:.orange)
         .multilineTextAlignment(.center)

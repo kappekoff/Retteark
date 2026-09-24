@@ -13,6 +13,9 @@ struct karakterView: View {
     
     var deltaker: Deltakere
     var pvm: PrøveViewModel
+    
+    var bredde: CGFloat = 50
+    var høyde: CGFloat = 75
 
     let indeks: Int
     
@@ -33,7 +36,7 @@ struct karakterView: View {
                 Text(eksporterKarakter())
                     .font(.title3)
                     .fontWeight(.bold)
-                    .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
+                    .frame(width: bredde, height: høyde)
                     .background(indeks % 2 == 1 ? Color.background:.orange)
                     .multilineTextAlignment(.center)
             }
@@ -42,7 +45,7 @@ struct karakterView: View {
                     TextField("", text: $låstkarakter)
                         .font(.title3)
                         .fontWeight(.bold)
-                        .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
+                        .frame(width: bredde, height: høyde)
                         .background(indeks % 2 == 1  ? Color.background:.orange)
                         .multilineTextAlignment(.center)
                         .onChange(of: låstkarakter) { _, nyVerdi in
@@ -62,7 +65,7 @@ struct karakterView: View {
                     Text(karakter)
                         .font(.title3)
                         .fontWeight(.bold)
-                        .frame(minWidth: 0, maxWidth: 75, minHeight: 0, maxHeight: 50)
+                        .frame(width: bredde, height: høyde)
                         .background(indeks % 2 == 1 ? Color.background:.orange)
                         .multilineTextAlignment(.center)
 

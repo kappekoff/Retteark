@@ -24,7 +24,11 @@ struct poengTabellView: View {
     let oppgaveBredde: CGFloat = 60
     let radHøyde: CGFloat = 35
     @State private var horisontalOffset: CGFloat = 0
-    @State var poegnOmrådeBredde: CGFloat = 0
+    @State var tilgjengeligBredde: CGFloat = 0
+    var poegnOmrådeBredde: CGFloat {
+        min(tilgjengeligBredde, oppgaveBredde * CGFloat(pvm.oppgaver.count))
+    }
+    
     private var oppsummeringsBredde: CGFloat {
         oppgaveBredde*3
     }
@@ -32,16 +36,17 @@ struct poengTabellView: View {
     
     var body: some View {
         GeometryReader { geometri in
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0,) {
                 oppgaveNavnRad
                 maksPoengRad
                 hovedTabell
             }
             .onAppear {
-                poegnOmrådeBredde = geometri.size.width - navnBredde - oppsummeringsBredde
+                tilgjengeligBredde = geometri.size.width - navnBredde - oppsummeringsBredde
+                
             }
             .onChange(of: geometri.size.width) { _, nyBredde in
-                poegnOmrådeBredde = nyBredde - navnBredde - oppsummeringsBredde
+                tilgjengeligBredde = nyBredde - navnBredde - oppsummeringsBredde
             }
         }
         .onAppear() {
@@ -109,14 +114,15 @@ struct poengTabellView: View {
         LazyVStack(spacing: 0){
             ForEach(Array(pvm.deltakere.enumerated()), id: \.element.id) { indeks, deltaker in
                 HStack(spacing: 0) {
-                    sumCelle(pvm: pvm, deltaker: deltaker, indeks: indeks)
-                    karakterCeller(deltaker: deltaker, pvm: $pvm, indeks: indeks)
+                    sumCelle(pvm: pvm, bredde: oppgaveBredde, høyde: radHøyde, deltaker: deltaker, indeks: indeks)
+                    karakterCeller(deltaker: deltaker, pvm: $pvm, høyde: radHøyde, bredde: oppgaveBredde, indeks: indeks)
                 }
                 .frame(height: radHøyde)
                 .border(.primary)
                 .background(indeks % 2 == 1 ? Color.background : .orange)
             }
         }
+        .frame(width: oppsummeringsBredde, alignment: .leading)
     }
     private var hovedTabell: some View {
         ScrollView(.vertical){
@@ -124,9 +130,7 @@ struct poengTabellView: View {
                 navneKolonne
                 poengOmråde
                 oppsummeringsOmråde
-                Spacer()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
     
@@ -199,15 +203,18 @@ struct karakterCeller: View {
     
     var deltaker: Deltakere
     @Binding var pvm: PrøveViewModel
+    
+    var høyde: CGFloat = 50
+    var bredde: CGFloat = 75
 
     var indeks: Int
     
     @State var låstKarakter: Bool = true
 
     var body: some View {
-        karakterView(deltaker: deltaker,pvm: pvm, indeks: indeks,låstKarakter: $låstKarakter)
+        karakterView(deltaker: deltaker,pvm: pvm,bredde: bredde, høyde: høyde, indeks: indeks,låstKarakter: $låstKarakter)
             .border(.black)
-        karakterLa_sView(pvm: $pvm, deltaker: deltaker, indeks: indeks, låstKarakter: $låstKarakter)
+        karakterLa_sView(pvm: $pvm, høyde: høyde, bredde: bredde, deltaker: deltaker, indeks: indeks, låstKarakter: $låstKarakter)
     }
 }
     
