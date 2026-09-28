@@ -25,6 +25,13 @@ struct poengTabellView: View {
     let radHøyde: CGFloat = 35
     @State private var horisontalOffset: CGFloat = 0
     @State var tilgjengeligBredde: CGFloat = 0
+    @State var tilgjengeligHøyde: CGFloat = 0
+    var trengerHorisontalScroll: Bool {
+        oppgaveBredde * CGFloat(pvm.oppgaver.count) > tilgjengeligBredde
+    }
+    var trengerVertikalScroll: Bool {
+        CGFloat(pvm.deltakere.count) * radHøyde > (tilgjengeligHøyde - 2*radHøyde)
+    }
     var poegnOmrådeBredde: CGFloat {
         min(tilgjengeligBredde, oppgaveBredde * CGFloat(pvm.oppgaver.count))
     }
@@ -43,10 +50,12 @@ struct poengTabellView: View {
             }
             .onAppear {
                 tilgjengeligBredde = geometri.size.width - navnBredde - oppsummeringsBredde
+                tilgjengeligHøyde = geometri.size.height
                 
             }
-            .onChange(of: geometri.size.width) { _, nyBredde in
-                tilgjengeligBredde = nyBredde - navnBredde - oppsummeringsBredde
+            .onChange(of: geometri.size) { størrelse in
+                tilgjengeligBredde = størrelse.width - navnBredde - oppsummeringsBredde
+                tilgjengeligHøyde = størrelse.height
             }
         }
         .onAppear() {
@@ -100,6 +109,8 @@ struct poengTabellView: View {
                 }
             }
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDisabled(!trengerHorisontalScroll)
         .contentMargins(.zero, for: .scrollContent)
         .onScrollGeometryChange(for: CGFloat.self) {
             $0.contentOffset.x
@@ -122,6 +133,7 @@ struct poengTabellView: View {
                 .background(indeks % 2 == 1 ? Color.background : .orange)
             }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(width: oppsummeringsBredde, alignment: .leading)
     }
     private var hovedTabell: some View {
@@ -132,6 +144,7 @@ struct poengTabellView: View {
                 oppsummeringsOmråde
             }
         }
+        .scrollDisabled(!trengerVertikalScroll)
     }
     
     private var maksPoengRad: some View {

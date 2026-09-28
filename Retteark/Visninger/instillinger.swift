@@ -57,11 +57,19 @@ struct instillinger: View {
                     Image(systemName: "plus.circle").foregroundColor(.green)
                 }
             }
-                Section("Deltakere") {
-                    ForEach($pvm.deltakere) { deltaker in
-                        deltakerRad(deltaker: deltaker)
+            Section("Deltakere") {
+                ForEach($pvm.deltakere) { deltaker in
+                    deltakerRad(deltaker: deltaker)
+                }
+                Button {
+                    Task {
+                        await leggTilDeltaker()
                     }
                 }
+                label: {
+                    Image(systemName: "plus.circle").foregroundColor(.green)
+                }
+            }
             Section("Om prøven"){
                 Toggle("Vis elever karakter", isOn: Binding(get: {
                     pvm.prøve?.visEleverKarakter ?? false
@@ -119,6 +127,30 @@ struct instillinger: View {
             }
         }
         pvm.prøveDeler.append(nyPrøveDel)
+    }
+    
+    func leggTilDeltaker() async {
+        let deltakerId = UUID().uuidString
+        guard let proveId = pvm.prøve?.id else {
+            print("fan ikke prøve når satte inn ny deltaker")
+            return
+        }
+        let midlertidigDeltaker = Deltakere(id: deltakerId, navn: "", proveId: proveId, låstKarakter: false, karakter: "", framovermelding: "")
+        await withErrorReporting {
+            try await database.write { db in
+                try  Deltakere.insert{midlertidigDeltaker}.execute(db)
+            }
+        }
+        pvm.deltakere.append(midlertidigDeltaker)
+        for oppgave in pvm.oppgaver {
+            let midlertidigPoeng = Poenger(oppgaveId: oppgave.id, deltakerId: deltakerId, poeng: "", id: UUID().uuidString)
+            await withErrorReporting {
+                try await database.write { db in
+                    try  Poenger.insert{midlertidigPoeng}.execute(db)
+                }
+            }
+            pvm.poenger[PoengNøkkel(deltakerId: midlertidigDeltaker.id, oppgaveId: oppgave.id)] = midlertidigPoeng
+        }
     }
     
     func leggTilOppgave() async {
