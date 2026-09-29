@@ -48,6 +48,7 @@ struct leggTilNyPr_veVisning: View {
                         if prøveDeler.isEmpty {
                             prøveDeler.append(Proverdeler(id: UUID().uuidString, navn: "Del 1", proveId: proveid))
                         }
+                        valgtProvedelerID = prøveDeler.first?.id ?? ""
                     }
                 }
 
@@ -113,7 +114,7 @@ struct leggTilNyPr_veVisning: View {
                         for oppgave in oppgaver {
                             await withErrorReporting {
                                 try await database.write { db in
-                                    let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: prøveDeler.first?.id ?? "", maksPoeng: oppgave.maksPoeng)
+                                    let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: valgtProvedelerID, maksPoeng: oppgave.maksPoeng)
                                     try  Oppgaver.insert{midlertidigOppgave}.execute(db)
                                 }
                             }

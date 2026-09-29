@@ -237,6 +237,32 @@ struct hovedinnhold: View {
         }
         return round(sum*10)/10
     }
+    
+    func kategoriMaxAllePoeng(kategori: Kategorier) -> Double {
+        var sum: Double = 0
+        for oppgave in pvm.alleOppgaver {
+            if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
+                if let maksPoeng = oppgave.maksPoeng {
+                    sum += maksPoeng
+                }
+            }
+        }
+        return sum
+    }
+        
+    func kategoriDetakerAllePoeng(kategori: Kategorier) -> Double {
+        var sum: Double = 0
+        for oppgave in pvm.alleOppgaver {
+            if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
+                if let maksPoengString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng {
+                    if let maksPoeng = NumberFormatter.formatter.number(from: maksPoengString) as? Double {
+                        sum += maksPoeng
+                    }
+                }
+            }
+        }
+        return sum
+    }
   
   func lagElevtilbakemelding() -> String {
       let tilbakemeldinger = Testdata().tilbakemeldinger
@@ -247,16 +273,16 @@ struct hovedinnhold: View {
       var taMedMiddels: Bool = false
       var taMedLav: Bool = false
       for kategori in pvm.kategorier {
-          if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > (tilbakemeldinger[0].nedreGrense ?? 66) / 100) {
+          if(kategoriDetakerAllePoeng(kategori: kategori)/kategoriMaxAllePoeng(kategori: kategori) > 0.8) {
                   høy += kategori.navn + ", "
                   taMedHøy = true
           }
               
-          else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > (tilbakemeldinger[1].nedreGrense ?? 33) / 100) {
+             else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > 0.5) {
                   middels += kategori.navn + ", "
                   taMedMiddels = true
           }
-          else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > (tilbakemeldinger[2].nedreGrense ?? 0)/100) {
+          else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > 0) {
                   lav += kategori.navn + ", "
                   taMedLav = true
           }
