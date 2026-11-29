@@ -61,6 +61,7 @@ struct instillinger: View {
                 ForEach($pvm.deltakere) { deltaker in
                     deltakerRad(deltaker: deltaker)
                 }
+                .onDelete(perform: slettDeltakerFraListe)
                 Button {
                     Task {
                         await leggTilDeltaker()
@@ -154,7 +155,7 @@ struct instillinger: View {
     }
     
     func leggTilOppgave() async {
-        let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", provedelerId: pvm.prøve?.id ?? "", maksPoeng: 2)
+        let nyOppgave = Oppgaver(id: UUID().uuidString, navn: "", provedelerId: pvm.prøveDeler.first?.id ?? "", maksPoeng: 2)
         Task {
             await withErrorReporting {
                 try await database.write { db in
@@ -200,6 +201,20 @@ struct instillinger: View {
                 }
             pvm.prøveDeler.remove(atOffsets: offsets)
         }
+    }
+    
+    func slettDeltakerFraListe(at offsets: IndexSet) {
+        if let deltakereSomSkalSlettes = offsets.map({ pvm.deltakere[$0]}).first {
+                Task {
+                    await withErrorReporting {
+                        try await database.write { db in
+                            try  Deltakere.delete(deltakereSomSkalSlettes).execute(db)
+                        }
+                    }
+                }
+            pvm.deltakere.remove(atOffsets: offsets)
+        }
+
     }
 }
 

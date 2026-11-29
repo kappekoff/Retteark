@@ -114,7 +114,7 @@ struct leggTilNyPr_veVisning: View {
                         for oppgave in oppgaver {
                             await withErrorReporting {
                                 try await database.write { db in
-                                    let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: valgtProvedelerID, maksPoeng: oppgave.maksPoeng)
+                                    let midlertidigOppgave = Oppgaver(id: oppgave.id, navn: oppgave.navn, provedelerId: oppgave.provedelerId, maksPoeng: oppgave.maksPoeng)
                                     try  Oppgaver.insert{midlertidigOppgave}.execute(db)
                                 }
                             }

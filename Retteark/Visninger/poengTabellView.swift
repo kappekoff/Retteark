@@ -53,7 +53,7 @@ struct poengTabellView: View {
                 tilgjengeligHøyde = geometri.size.height
                 
             }
-            .onChange(of: geometri.size) { størrelse in
+            .onChange(of: geometri.size) { _, størrelse in
                 tilgjengeligBredde = størrelse.width - navnBredde - oppsummeringsBredde
                 tilgjengeligHøyde = størrelse.height
             }

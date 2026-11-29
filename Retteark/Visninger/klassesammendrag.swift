@@ -213,10 +213,13 @@ struct kategoriSammendrag: View {
             if deltakerHarLevert(deltaker: deltaker){
                 for oppgave in pvm.alleOppgaver {
                     if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})){
-                        let poengSomString = (pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng)!
+                        guard let  poengSomString = (pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng) else {
+                            break
+                        }
                         if let poengSomTall = NumberFormatter.formatter.number(from: poengSomString) {
                             deltakerSum += poengSomTall.doubleValue
                         }
+
                     }
                 }
                 antallDeltakere += 1

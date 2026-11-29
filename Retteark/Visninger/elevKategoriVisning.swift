@@ -128,10 +128,10 @@ struct hovedinnhold: View {
                     if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id})) {
                         VStack {
                             Text(kategori.navn)
-                            kakediagram(desimaltall: kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori), farge:farger[kategoriIndex % farger.count])
+                            kakediagram(desimaltall: kategoriDetakerPoeng(kategori: kategori)/kategoriMaxAllePoeng(kategori: kategori), farge:farger[kategoriIndex % farger.count])
                                     .frame(width: 150, height: 150, alignment: .center)
                             let deltakerPoeng = String(kategoriDetakerPoeng(kategori: kategori))
-                            let maxPoeng = String(kategoriMaxPoeng(kategori: kategori))
+                            let maxPoeng = String(kategoriMaxAllePoeng(kategori: kategori))
                             let total = deltakerPoeng + "/" + maxPoeng
                             Text(total)
                         }
@@ -211,24 +211,12 @@ struct hovedinnhold: View {
         let poengString = pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgaveId)]?.poeng ?? "???"
         return poengString
     }
-    
-    func kategoriMaxPoeng(kategori: Kategorier) -> Double {
-        var sum: Double = 0
-        for oppgave in pvm.oppgaver {
-            if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
-                if let maksPoeng = oppgave.maksPoeng {
-                    sum += maksPoeng
-                }
-            }
-        }
-        return sum
-    }
-        
+            
     func kategoriDetakerPoeng(kategori: Kategorier) -> Double {
         var sum: Double = 0
-        for oppgave in pvm.oppgaver {
+        for oppgave in pvm.alleOppgaver {
             if(pvm.oppgaverKategorier.contains(where: {$0.0.KategoriId == kategori.id && $0.0.OppgaveId == oppgave.id})) {
-                if let maksPoengString = pvm.poenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng {
+                if let maksPoengString = pvm.allePoenger[PoengNøkkel(deltakerId: deltaker.id, oppgaveId: oppgave.id)]?.poeng {
                     if let maksPoeng = NumberFormatter.formatter.number(from: maksPoengString) as? Double {
                         sum += maksPoeng
                     }
@@ -278,11 +266,11 @@ struct hovedinnhold: View {
                   taMedHøy = true
           }
               
-             else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > 0.5) {
+             else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxAllePoeng(kategori: kategori) > 0.5) {
                   middels += kategori.navn + ", "
                   taMedMiddels = true
           }
-          else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxPoeng(kategori: kategori) > 0) {
+          else if(kategoriDetakerPoeng(kategori: kategori)/kategoriMaxAllePoeng(kategori: kategori) > 0) {
                   lav += kategori.navn + ", "
                   taMedLav = true
           }

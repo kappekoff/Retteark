@@ -7,9 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		941A8D422EF3F8170082B061 /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = 941A8D412EF3F8170082B061 /* SQLiteData */; };
 		94361DCB2E65CAFD0019496B /* karakterLåsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94361DCA2E65CAFD0019496B /* karakterLåsView.swift */; };
-		94361DCD2E6720820019496B /* DeltakerRadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94361DCC2E6720820019496B /* DeltakerRadView.swift */; };
+		9440E35630B44A5C002FE9BB /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = 9440E35530B44A5C002FE9BB /* SQLiteData */; };
 		9452CB8D2FD988110085A257 /* PrøveViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9452CB8C2FD987FB0085A257 /* PrøveViewModel.swift */; };
 		949429E5293D243C00543B19 /* bakgrunsfarger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949429E4293D243C00543B19 /* bakgrunsfarger.swift */; };
 		94B54D463024BE67000DAA9D /* valg.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B54D453024BE5C000DAA9D /* valg.swift */; };
@@ -71,7 +70,6 @@
 
 /* Begin PBXFileReference section */
 		94361DCA2E65CAFD0019496B /* karakterLåsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "karakterLåsView.swift"; sourceTree = "<group>"; };
-		94361DCC2E6720820019496B /* DeltakerRadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltakerRadView.swift; sourceTree = "<group>"; };
 		9452CB8C2FD987FB0085A257 /* PrøveViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrøveViewModel.swift"; sourceTree = "<group>"; };
 		948D050C290DAFFD00359FD8 /* Retteark.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Retteark.entitlements; sourceTree = "<group>"; };
 		949429E4293D243C00543B19 /* bakgrunsfarger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = bakgrunsfarger.swift; sourceTree = "<group>"; };
@@ -123,7 +121,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				941A8D422EF3F8170082B061 /* SQLiteData in Frameworks */,
+				9440E35630B44A5C002FE9BB /* SQLiteData in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -228,7 +226,6 @@
 				94CC3008289D951D00A193F4 /* sumCelle.swift */,
 				94DF82E02878BB540054D5B8 /* ContentView.swift */,
 				DEB6BBD128B37B66008BBD31 /* poengTabellView.swift */,
-				94361DCC2E6720820019496B /* DeltakerRadView.swift */,
 				94361DCA2E65CAFD0019496B /* karakterLåsView.swift */,
 				DE993B2B291A726F004889EC /* maxPoengVisning.swift */,
 				DE05744E28C1F67E001D487B /* elevKategoriVisning.swift */,
@@ -277,7 +274,7 @@
 			);
 			name = Retteark;
 			packageProductDependencies = (
-				941A8D412EF3F8170082B061 /* SQLiteData */,
+				9440E35530B44A5C002FE9BB /* SQLiteData */,
 			);
 			productName = Retteark;
 			productReference = 94DF82DB2878BB540054D5B8 /* Retteark.app */;
@@ -352,7 +349,7 @@
 			);
 			mainGroup = 94DF82D22878BB540054D5B8;
 			packageReferences = (
-				941A8D402EF3F8170082B061 /* XCRemoteSwiftPackageReference "sqlite-data" */,
+				9440E35430B44A5C002FE9BB /* XCRemoteSwiftPackageReference "sqlite-data" */,
 			);
 			productRefGroup = 94DF82DC2878BB540054D5B8 /* Products */;
 			projectDirPath = "";
@@ -417,7 +414,6 @@
 				DE993B2C291A726F004889EC /* maxPoengVisning.swift in Sources */,
 				DE9AB23D2916767B00B67FD7 /* tallEllerStrekVisning.swift in Sources */,
 				DE0B670729AF684000DB8662 /* redigerKlasse.swift in Sources */,
-				94361DCD2E6720820019496B /* DeltakerRadView.swift in Sources */,
 				DE24DD0628FEC72B008F8A77 /* instillinger.swift in Sources */,
 				DEE939872951D2DE002F292F /* klassesammendrag.swift in Sources */,
 				DE0620D928D1F482008AF4EA /* Tilbakemelding.swift in Sources */,
@@ -795,20 +791,20 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		941A8D402EF3F8170082B061 /* XCRemoteSwiftPackageReference "sqlite-data" */ = {
+		9440E35430B44A5C002FE9BB /* XCRemoteSwiftPackageReference "sqlite-data" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/pointfreeco/sqlite-data.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.4.1;
+				minimumVersion = 1.13.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		941A8D412EF3F8170082B061 /* SQLiteData */ = {
+		9440E35530B44A5C002FE9BB /* SQLiteData */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 941A8D402EF3F8170082B061 /* XCRemoteSwiftPackageReference "sqlite-data" */;
+			package = 9440E35430B44A5C002FE9BB /* XCRemoteSwiftPackageReference "sqlite-data" */;
 			productName = SQLiteData;
 		};
 /* End XCSwiftPackageProductDependency section */
